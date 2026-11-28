@@ -145,3 +145,8 @@ player pack.
 
 Specs: [kit](docs/kit-spec.md), [agent](docs/agent-spec.md), and spec 016 in
 [Arffornia/docs](https://github.com/Arffornia/docs/blob/main/docs/specs/016-testable-build/spec.md).
+
+## License
+
+[MIT](LICENSE), (c) Brian Perret and Arffornia contributors.
+Original art of the Arffornia projects is CC BY 4.0, see the LICENSE-ASSETS file of the repository that holds it.

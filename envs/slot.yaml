@@ -1,0 +1,12 @@
+# Written by `playtest up` (https://github.com/Arffornia/Arffornia_Playtest). One file per slot.
+# Argo CD deploys it (TheGostsniperfr/infra, ApplicationSets playtest-*); the reaper removes it
+# when it expires or its PR closes. Change it with `playtest extend|down`, not by hand.
+slot: "slot"
+kind: "pack"
+prs: ["Arffornia/Arffornia_Provisioning#76"]
+prsText: "Arffornia_Provisioning#76"
+provisioningRef: "5767339231a37bd116f0cfa78dd2bc679a21d61a"
+modTag: "edge"
+requestedBy: "TheGostsniperfr"
+requested: "2026-12-08T10:38:42Z"
+expires: "2026-12-10T10:38:42Z"

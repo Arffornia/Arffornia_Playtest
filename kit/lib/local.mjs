@@ -1,7 +1,8 @@
 // `--local`: the environment on this machine, for when the cluster is off (spec 016, D14).
 //
 // - light: the mod PR alone (NeoForge dev server + a client that joins it), ~4 GB RAM, plus the website API on
-//   staging seed data (~0.75 GB, Docker) so the graph, shop and progression work; --no-api skips it;
+//   staging seed data (~0.75 GB, Docker) so the graph, shop and progression work; --no-api skips it. The player is
+//   a server operator (--no-op: not) and the client renders on the host GPU (--software-gl: the dev shell's llvmpipe);
 // - full: the pack at a Provisioning PR, in the production server image (Docker), ~12 GB;
 // - web: the website PR with its docker compose dev stack.
 // One local environment at a time (Brian's resource rule): the lock file enforces it.
@@ -31,8 +32,9 @@ const SERVER_TIMEOUT_MIN = Number(process.env.ARF_PLAYTEST_SERVER_TIMEOUT_MIN) |
 // The client's first run downloads the game assets the server never needs.
 const CLIENT_TIMEOUT_MIN = Number(process.env.ARF_PLAYTEST_CLIENT_TIMEOUT_MIN) || 20;
 // The mod declares WebGUI compileOnly (the pack provides it) but refuses to load without it: the client run gets
-// the same artifact at runtime, at the version the PR's build.gradle names.
-const QUICK_PLAY_INIT = `// Written by playtest up --local: the dev client joins the local server (Quick Play, 1.20+).
+// the same artifact at runtime, at the version the PR's build.gradle names. Never the server's: WebGUI is client-only
+// and the production server does not have it. A client run with no --username gets "Dev", so ops.json can name it.
+export const QUICK_PLAY_INIT = `// Written by playtest up --local: the dev client joins the local server (Quick Play, 1.20+).
 rootProject {
   plugins.withId('net.neoforged.moddev') {
     neoForge.runs.matching { it.name == 'client' }.configureEach {
@@ -43,13 +45,91 @@ rootProject {
     configurations.findByName('compileOnly')?.dependencies?.findAll { it.name == 'webgui' }?.each {
       dependencies.add('runtimeOnly', "\${it.group}:\${it.name}:\${it.version}")
     }
+    def client = extensions.findByName('neoForge')?.runs?.findByName('client')
+    if (client != null && !client.programArguments.get().any { it == '--username' || it.startsWith('--username=') }) {
+      client.programArguments.add('--username=Dev')
+    }
   }
 }
 `;
 
+// Passed to the server run only: adds (op) or removes (--no-op) the client's player in the server's ops.json, so a
+// reused worktree never keeps an earlier run's choice. With online-mode=false the server ignores the client's --uuid
+// and derives the offline UUID from the name, as offlineUuid() does.
+export const opsInit = ({ op = true } = {}) => `// Written by playtest up --local: ${op ? 'the player of the client run is a server operator' : 'the player of the client run is not an operator'}.
+rootProject {
+  afterEvaluate {
+    def runs = extensions.findByName('neoForge')?.runs
+    def client = runs?.findByName('client')
+    def server = runs?.findByName('server')
+    if (client == null || server == null) return
+    def args = client.programArguments.get()
+    def i = args.findIndexOf { it == '--username' || it.startsWith('--username=') }
+    def name = i < 0 ? 'Dev' : (args[i] == '--username' ? args[i + 1] : args[i].substring('--username='.length()))
+    def file = new File(server.gameDirectory.get().asFile, 'ops.json')
+    def list = []
+    if (file.exists()) {
+      try {
+        def parsed = new groovy.json.JsonSlurper().parse(file)
+        if (parsed instanceof List) list = parsed.findAll { it instanceof Map && it.name != name }
+      } catch (e) {
+        println "playtest: \${file} was not valid JSON, rewriting it (\${e.message})"
+      }
+    }${op ? `
+    def uuid = UUID.nameUUIDFromBytes("OfflinePlayer:\${name}".getBytes('UTF-8')).toString()
+    list << [uuid: uuid, name: name, level: 4, bypassesPlayerLimit: false]` : ''}
+    file.parentFile.mkdirs()
+    file.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(list))
+    println "playtest: \${name} is ${op ? 'a server operator, level 4' : 'not a server operator'}"
+  }
+}
+`;
+
+// The UUID a server in offline mode gives a player: UUID.nameUUIDFromBytes("OfflinePlayer:" + name), a version 3 UUID.
+export function offlineUuid(name) {
+  const h = crypto.createHash('md5').update(`OfflinePlayer:${name}`, 'utf8').digest();
+  h[6] = (h[6] & 0x0f) | 0x30;
+  h[8] = (h[8] & 0x3f) | 0x80;
+  const x = h.toString('hex');
+  return `${x.slice(0, 8)}-${x.slice(8, 12)}-${x.slice(12, 16)}-${x.slice(16, 20)}-${x.slice(20)}`;
+}
+
+// The mod's dev shell forces llvmpipe (agents render headless under xvfb), which is unplayable on a real screen.
+// The interactive client drops those variables and puts the host driver first (NixOS keeps it in
+// /run/opengl-driver), after the dev shell has set them; the shell's GLFW/LWJGL libraries stay on the path.
+export const HOST_GL = 'unset LIBGL_ALWAYS_SOFTWARE __GLX_VENDOR_LIBRARY_NAME LIBGL_DRIVERS_PATH; '
+  + 'for d in /run/opengl-driver-32/lib /run/opengl-driver/lib; do [ -d "$d" ] && LD_LIBRARY_PATH="$d${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"; done; export LD_LIBRARY_PATH; ';
+
+// The renderer NeoForge's early window prints, e.g. "GL info: NVIDIA GeForce RTX 5080/PCIe/SSE2 GL version 4.6.0 ...".
+export function glRenderer(logText) {
+  const m = /GL info: (.+?) GL version/.exec(logText);
+  if (!m) return null;
+  const renderer = m[1].replace(/\/PCIe\/SSE2$/, '');
+  return { renderer, software: /llvmpipe|softpipe|swrast|Software Rasterizer/i.test(renderer) };
+}
+
+// What the light client really got, from its log once it is joining: the renderer and whether its player is op.
+export function clientReport(clientLog, opsText, { op = true, softwareGl = false } = {}) {
+  const lines = [];
+  const gl = glRenderer(clientLog);
+  if (!gl) lines.push('GPU: unknown (no "GL info" line in the client log)');
+  else if (gl.software) lines.push(`\n!!! WARNING: the client renders in SOFTWARE (${gl.renderer}): expect a very low FPS.${softwareGl ? '' : ' The host GPU driver was not picked up.'} !!!\n`);
+  else lines.push(`GPU: ${gl.renderer}`);
+  if (!op) return lines;
+  const name = /Setting user: (\S+)/.exec(clientLog)?.[1];
+  if (!name) return [...lines, 'operator: unknown (no "Setting user" line in the client log)'];
+  let ops = [];
+  try { ops = JSON.parse(opsText); } catch { /* missing or invalid */ }
+  const uuid = offlineUuid(name);
+  const opped = Array.isArray(ops) && ops.some((o) => o?.name === name && o.uuid === uuid && o.level === 4);
+  lines.push(opped ? `operator: ${name} (level 4)` : `WARNING: ${name} is not a server operator (no level 4 entry for ${uuid} in run/ops.json)`);
+  return lines;
+}
+
 // The mod's dev shell gives JDK 21 and the GLFW/GL libraries the client needs on NixOS; without it (no flake or no
 // nix) Gradle still runs the game on the build's Java 21 toolchain. --no-daemon: stopping the run stops Gradle too.
-const gradle = (wt, task) => `if [ -f flake.nix ] && command -v nix >/dev/null; then exec nix develop ${wt} -c ./gradlew --no-daemon ${task}; else exec ./gradlew --no-daemon ${task}; fi`;
+// `pre` runs inside the dev shell, so it sees (and can undo) what the shell exports.
+const gradle = (wt, task, pre = '') => `if [ -f flake.nix ] && command -v nix >/dev/null; then exec nix develop ${wt} -c sh -c '${pre}exec ./gradlew --no-daemon ${task}'; else ${pre}exec ./gradlew --no-daemon ${task}; fi`;
 
 export const tail = (file, n = 30) => {
   let text = '';
@@ -98,7 +178,7 @@ export function localKind(r, opts) {
   return 'none';
 }
 
-export function plan(r, kind, { api = true } = {}) {
+export function plan(r, kind, { api = true, op = true, softwareGl = false } = {}) {
   const repo = path.join(REPOS, r.repo);
   const wt = path.join(WT, `playtest-${r.repo}-${r.n}`);
   const steps = [];
@@ -116,15 +196,17 @@ export function plan(r, kind, { api = true } = {}) {
     // ModDevGradle run tasks take no --args (it becomes the main class): the `server` run already passes --nogui,
     // and Quick Play reaches the client through an init script that extends the `client` run.
     const logs = path.join(wt, 'run', 'playtest');
-    const initScript = path.join(logs, 'quickplay.init.gradle');
+    const initFile = path.join(logs, 'quickplay.init.gradle');
+    const opsFile = path.join(logs, 'ops.init.gradle');
     steps.push(['write', [path.join(wt, 'run', 'eula.txt')], { content: 'eula=true\n', set: { eula: 'true' } }]);
     steps.push(['write', [path.join(wt, 'run', 'server.properties')], { content: 'online-mode=false\n', set: { 'online-mode': 'false' } }]);
     // On a fresh run dir the client opens the accessibility onboarding screen, which skips Quick Play.
     steps.push(['write', [path.join(wt, 'run', 'options.txt')], { content: 'onboardAccessibility:false\n', set: { onboardAccessibility: 'false' }, sep: ':' }]);
-    steps.push(['write', [initScript], { content: QUICK_PLAY_INIT }]);
+    steps.push(['write', [initFile], { content: QUICK_PLAY_INIT }]);
+    steps.push(['write', [opsFile], { content: opsInit({ op }) }]);
     if (api) steps.push(['api', [API_COMPOSE], { runDir: path.join(wt, 'run'), envFile: path.join(HOME, 'local-api', 'api.env'), timeoutMin: API_TIMEOUT_MIN }]);
-    steps.push(['sh', ['-c', `cd ${wt} && ${gradle(wt, 'runServer')}`], { background: 'server', logDir: logs, wait: SERVER_READY, timeoutMin: SERVER_TIMEOUT_MIN }]);
-    steps.push(['sh', ['-c', `cd ${wt} && ${gradle(wt, `runClient --init-script ${initScript}`)}`], { background: 'client', logDir: logs, wait: CLIENT_JOINING, timeoutMin: CLIENT_TIMEOUT_MIN }]);
+    steps.push(['sh', ['-c', `cd ${wt} && ${gradle(wt, `runServer --init-script ${opsFile}`)}`], { background: 'server', logDir: logs, wait: SERVER_READY, timeoutMin: SERVER_TIMEOUT_MIN }]);
+    steps.push(['sh', ['-c', `cd ${wt} && ${gradle(wt, `runClient --init-script ${initFile}`, softwareGl ? '' : HOST_GL)}`], { background: 'client', logDir: logs, wait: CLIENT_JOINING, timeoutMin: CLIENT_TIMEOUT_MIN }]);
   } else if (kind === 'full') {
     // The pack from this Provisioning PR (served from its worktree), in the production server image.
     steps.push(['sh', ['-c', `docker run -d --name arf-playtest -p 25565:25565 -e EULA=TRUE -e TYPE=NEOFORGE -e VERSION=1.21.1 -e NEOFORGE_VERSION=21.1.172 -e MEMORY=12G -e ONLINE_MODE=FALSE -v ${wt}/config/server/storage:/data itzg/minecraft-server:2025.12.1-java21`]]);
@@ -299,7 +381,7 @@ export async function upLocal(r, opts, log = console.log) {
   const kind = localKind(r, opts);
   const lock = readLock();
   if (lock && !opts['dry-run']) throw new Error(`a local environment is already running (${lock.pr}, ${lock.kind}). Run "playtest down --local" first: one at a time.`);
-  const p = plan(r, kind, { api: !opts['no-api'] });
+  const p = plan(r, kind, { api: !opts['no-api'], op: !opts['no-op'], softwareGl: !!opts['software-gl'] });
   log(`local environment: ${kind}`);
   p.steps.forEach((s) => log(show(s)));
   if (opts['dry-run']) return { kind, steps: p.steps };
@@ -318,6 +400,10 @@ export async function upLocal(r, opts, log = console.log) {
   }
   fs.writeFileSync(LOCK, JSON.stringify({ pr: r.ref, kind, wt: p.wt, pids, api, at: new Date().toISOString() }, null, 1));
   if (kind === 'light') {
+    const run = path.join(p.wt, 'run');
+    let ops = '';
+    try { ops = fs.readFileSync(path.join(run, 'ops.json'), 'utf8'); } catch { /* not written */ }
+    clientReport(tail(path.join(run, 'playtest', 'client.log'), 1e6), ops, { op: !opts['no-op'], softwareGl: !!opts['software-gl'] }).forEach((l) => log(l));
     log(`The client is joining localhost:25565. Closing it stops the server${api ? ' and the website API' : ''} too (${watchLog}).`);
     log('Or stop everything with: playtest down --local');
   }

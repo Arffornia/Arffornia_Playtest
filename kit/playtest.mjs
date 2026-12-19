@@ -5,8 +5,8 @@
 //        take a slot for these PRs (website: pr1-pr3.arffornia.com; pack: test.arffornia.com:25566),
 //        wait until it answers, print the URL and the 10-minute checklist
 //   playtest up main [--ttl 24h] [--no-wait]              start the test server on main + edge (no PR)
-//   playtest up <pr> --local [--light|--full] [--no-api] [--dry-run]   the same on this machine (cluster off;
-//        light also starts the website API on seed data, --no-api skips it)
+//   playtest up <pr> --local [--light|--full] [--no-api] [--no-op] [--software-gl] [--dry-run]   on this machine;
+//        light: website API on seed data (--no-api), you are op (--no-op), host GPU (--software-gl: llvmpipe)
 //   playtest status [--json] [--no-probe]                 slots, who holds them, expiry, health
 //   playtest extend <slot> [24h]                          push the expiry back (7 days at most)
 //   playtest down <slot|pr> [--via-pr] | down --local    free a slot, or stop the local environment
@@ -30,7 +30,7 @@ import { HOME, upLocal, downLocal } from './lib/local.mjs';
 export class UsageError extends Error {}
 const fail = (m) => { throw new UsageError(m); };
 
-const FLAGS = ['local', 'light', 'full', 'no-api', 'dry-run', 'via-pr', 'no-wait', 'no-open', 'force', 'json', 'no-probe', 'post', 'offline'];
+const FLAGS = ['local', 'light', 'full', 'no-api', 'no-op', 'software-gl', 'dry-run', 'via-pr', 'no-wait', 'no-open', 'force', 'json', 'no-probe', 'post', 'offline'];
 export function parseArgs(argv) {
   const pos = []; const opts = {};
   for (let i = 0; i < argv.length; i++) {

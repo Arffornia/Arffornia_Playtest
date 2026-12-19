@@ -108,19 +108,22 @@ write anything else, and the reaper removes anything else it finds.
 
   Before the server, the light environment starts the **website API** (`kit/local-api/compose.yaml`,
   project `arf-playtest-api`): the `ghcr.io/arffornia/arffornia_website:main` and
-  `nginx_arffornia_website:main` images with a throwaway Postgres, migrated and seeded like staging
-  (`E2ESeeder`, no prod data), on `http://127.0.0.1:8000/api`. Each run creates a new service account:
+  `nginx_arffornia_website:main` images with their own Postgres, migrated and seeded like staging
+  (`E2ESeeder`, no prod data), on `http://127.0.0.1:8000/api`. The database is kept between runs (volume
+  `arf-playtest-api_db`), so the dev world and the API agree on player progressions; `docker volume rm
+  arf-playtest-api_db` starts over. A small nginx in front serves `/icons/` from arffornia.com, the public item
+  icons staging uses too, so the graph has its icons. Each run creates a new service account:
   its id and secret are generated on this machine, written only to `~/.arffornia-playtest/local-api/api.env`
   (`0600`) and the run's `config/arffornia-server.toml` (in a `0700` folder), and never printed; the API URL
   goes to `config/arffornia-common.toml`. Each run also pulls the latest `:main` images (offline, the
   local ones are used). The server starts once the API hands out a service token and serves
   `/progression/model`, so the progression graph (G), shop and quests work. `--no-api` skips it and
-  leaves the configs alone. `playtest down --local` also removes the API containers and their data.
+  leaves the configs alone. `playtest down --local` also removes the API containers.
 
   | Local environment | Runs | RAM |
   |---|---|---|
   | light | dev server + dev client (Gradle) | about 4 GB |
-  | light, website API | Postgres 256 MiB, PHP 384 MiB, nginx 64 MiB (capped; about 150 MiB idle) | + 0.7 GB at most |
+  | light, website API | Postgres 256 MiB, PHP 384 MiB, nginx 64 + 32 MiB (capped; about 150 MiB idle) | + 0.75 GB at most |
   | full | the pack in the production server image | about 12 GB |
   | web | the website PR's docker compose dev stack | not measured |
 

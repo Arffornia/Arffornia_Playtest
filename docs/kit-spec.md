@@ -16,7 +16,7 @@ full-pack environment at a time (~50 GB RAM); light single-mod environments are 
    `playtest up Arffornia/Arffornia_Mods#52`
    - Light env (mod repos): worktree of the PR head, `runServer` + `runClient` joining it with Quick
      Play (`--quickPlayMultiplayer localhost:25565`), after a local website API on staging seed data
-     with a per-run service account (`--no-api` skips it). About 4 GB RAM, plus 0.7 GB at most for the
+     with a per-run service account (`--no-api` skips it). About 4 GB RAM, plus 0.75 GB at most for the
      API. Several can run in parallel if he wants, but the lock keeps one by default.
    - Full env (Provisioning, infra, or label `needs-full-pack`): `--local` runs the production server
      image with the pack at this PR; `--slot` deploys the PR's bundle to the single cluster preview

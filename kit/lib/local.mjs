@@ -1,7 +1,7 @@
 // `--local`: the environment on this machine, for when the cluster is off (spec 016, D14).
 //
 // - light: the mod PR alone (NeoForge dev server + a client that joins it), ~4 GB RAM, plus the website API on
-//   staging seed data (~0.7 GB, Docker) so the graph, shop and progression work; --no-api skips it;
+//   staging seed data (~0.75 GB, Docker) so the graph, shop and progression work; --no-api skips it;
 // - full: the pack at a Provisioning PR, in the production server image (Docker), ~12 GB;
 // - web: the website PR with its docker compose dev stack.
 // One local environment at a time (Brian's resource rule): the lock file enforces it.
@@ -178,8 +178,9 @@ export function setToml(file, table, values) {
 const compose = (args, { env = {}, timeoutMs } = {}) => execFileSync('docker', ['compose', '-p', API_PROJECT, ...args], { env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'], timeout: timeoutMs }).toString();
 const lastLines = (e) => String(e.stderr?.length ? e.stderr : e.message).trim().split('\n').slice(-5).join('\n');
 
+// Keeps the database volume: the next run's world still points at the progressions it holds.
 export function stopApi(run = compose) {
-  try { run(['down', '-v', '--remove-orphans']); } catch { /* not running */ }
+  try { run(['down', '--remove-orphans']); } catch { /* not running */ }
 }
 
 // Ready when the mod's first two calls succeed: the service token and the published progression model.
@@ -197,7 +198,7 @@ export async function apiReady(base, { clientId, clientSecret }, fetchImpl = fet
 
 export async function startApi({ runDir, envFile, timeoutMin }, { log = console.log, progress = (t) => process.stdout.write(t), everyMs = 3000, run = compose, fetchImpl = fetch } = {}) {
   const timeoutMs = timeoutMin * 60e3;
-  // A stack left by a killed run keeps its seeded database, and the seed cannot run twice on it.
+  // A stack left by a killed run would keep its old env file (and service account).
   stopApi(run);
   const creds = newApiCredentials();
   fs.mkdirSync(path.dirname(envFile), { recursive: true });
@@ -216,10 +217,10 @@ export async function startApi({ runDir, envFile, timeoutMin }, { log = console.
   while (!(await apiReady(API_BASE, creds, fetchImpl))) {
     let state = '';
     try { state = run(['ps', '-a', '--format', '{{.Service}} {{.State}}']); } catch { /* compose gone */ }
-    const dead = /^(app|db|web) exited/m.exec(state);
+    const dead = /^(app|db|web|edge) exited/m.exec(state);
     if (dead || Date.now() - start >= timeoutMs) {
       let logs = '';
-      try { logs = run(['logs', '--no-color', '--tail', '30', 'app']); } catch { /* compose gone */ }
+      try { logs = run(['logs', '--no-color', '--tail', '30', dead ? dead[1] : 'app']); } catch { /* compose gone */ }
       stopApi(run);
       throw new Error(`the website API ${dead ? `stopped (${dead[1]} exited)` : `did not answer after ${timeoutMin} min`}. Last lines of its log:\n${logs.trim()}`);
     }

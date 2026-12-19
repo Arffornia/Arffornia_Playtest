@@ -31,6 +31,17 @@ const CLIENT_JOINING = /Connecting to localhost/;
 const SERVER_TIMEOUT_MIN = Number(process.env.ARF_PLAYTEST_SERVER_TIMEOUT_MIN) || 25;
 // The client's first run downloads the game assets the server never needs.
 const CLIENT_TIMEOUT_MIN = Number(process.env.ARF_PLAYTEST_CLIENT_TIMEOUT_MIN) || 20;
+// Pack mods the mod declares optional and compileOnly but whose content the shipped tutorials need: without Create the
+// tour's sandbox milestone (create:andesite_alloy) and its unlock (create:hand_crank) do not load. Both runs get them at
+// runtime, at the version the PR's build.gradle names; a PR that does not name them gets nothing.
+export const TUTORIAL_PACK_MODS = ['create-328085'];
+const packModsBlock = `  afterEvaluate {
+    configurations.findByName('compileOnly')?.dependencies?.findAll { it.name in [${TUTORIAL_PACK_MODS.map((m) => `'${m}'`).join(', ')}] }?.each {
+      dependencies.add('runtimeOnly', "\${it.group}:\${it.name}:\${it.version}")
+    }
+  }
+`;
+
 // The mod declares WebGUI compileOnly (the pack provides it) but refuses to load without it: the client run gets
 // the same artifact at runtime, at the version the PR's build.gradle names. Never the server's: WebGUI is client-only
 // and the production server does not have it. A client run with no --username gets "Dev", so ops.json can name it.
@@ -41,7 +52,7 @@ rootProject {
       programArguments.addAll('--quickPlayMultiplayer', 'localhost:25565')
     }
   }
-  afterEvaluate {
+${packModsBlock}  afterEvaluate {
     configurations.findByName('compileOnly')?.dependencies?.findAll { it.name == 'webgui' }?.each {
       dependencies.add('runtimeOnly', "\${it.group}:\${it.name}:\${it.version}")
     }
@@ -58,7 +69,7 @@ rootProject {
 // and derives the offline UUID from the name, as offlineUuid() does.
 export const opsInit = ({ op = true } = {}) => `// Written by playtest up --local: ${op ? 'the player of the client run is a server operator' : 'the player of the client run is not an operator'}.
 rootProject {
-  afterEvaluate {
+${packModsBlock}  afterEvaluate {
     def runs = extensions.findByName('neoForge')?.runs
     def client = runs?.findByName('client')
     def server = runs?.findByName('server')

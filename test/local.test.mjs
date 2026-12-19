@@ -404,3 +404,11 @@ test('clientReport warns when ops.json does not op the player who really joins',
 test('clientReport says nothing about operators with --no-op', () => {
   assert.deepEqual(clientReport(CLIENT_LOG, '', { op: false }), ['GPU: NVIDIA GeForce RTX 5080']);
 });
+
+test('light plan gives both runs the pack mods the shipped tutorials need, at the PR build.gradle version', () => {
+  const { steps } = plan(PR, 'light');
+
+  const scripts = [written(steps, 'ops.init.gradle'), written(steps, 'quickplay.init.gradle')];
+
+  assert.deepEqual(scripts.map((s) => s.includes("it.name in ['create-328085']") && s.includes("dependencies.add('runtimeOnly'")), [true, true]);
+});

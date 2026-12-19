@@ -5,7 +5,8 @@
 //        take a slot for these PRs (website: pr1-pr3.arffornia.com; pack: test.arffornia.com:25566),
 //        wait until it answers, print the URL and the 10-minute checklist
 //   playtest up main [--ttl 24h] [--no-wait]              start the test server on main + edge (no PR)
-//   playtest up <pr> --local [--light|--full] [--dry-run]   the same on this machine (cluster off)
+//   playtest up <pr> --local [--light|--full] [--no-api] [--dry-run]   the same on this machine (cluster off;
+//        light also starts the website API on seed data, --no-api skips it)
 //   playtest status [--json] [--no-probe]                 slots, who holds them, expiry, health
 //   playtest extend <slot> [24h]                          push the expiry back (7 days at most)
 //   playtest down <slot|pr> [--via-pr] | down --local    free a slot, or stop the local environment
@@ -29,7 +30,7 @@ import { HOME, upLocal, downLocal } from './lib/local.mjs';
 export class UsageError extends Error {}
 const fail = (m) => { throw new UsageError(m); };
 
-const FLAGS = ['local', 'light', 'full', 'dry-run', 'via-pr', 'no-wait', 'no-open', 'force', 'json', 'no-probe', 'post', 'offline'];
+const FLAGS = ['local', 'light', 'full', 'no-api', 'dry-run', 'via-pr', 'no-wait', 'no-open', 'force', 'json', 'no-probe', 'post', 'offline'];
 export function parseArgs(argv) {
   const pos = []; const opts = {};
   for (let i = 0; i < argv.length; i++) {
@@ -305,7 +306,7 @@ export async function run(argv, ctx = defaultCtx()) {
     }
     case 'report': return report(parseRef(pos[0]), opts, ctx);
     default: {
-      const help = fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 17).map((l) => l.replace(/^\/\/ ?/, '')).join('\n');
+      const help = fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 19).map((l) => l.replace(/^\/\/ ?/, '')).join('\n');
       ctx.log(help);
       if (cmd && !['help', '--help', '-h'].includes(cmd)) throw new UsageError(`unknown command "${cmd}"`);
       return null;

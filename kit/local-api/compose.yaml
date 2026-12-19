@@ -1,0 +1,50 @@
+# The website API for `playtest up <mod pr> --local` (light): the images Website main publishes, the staging seed
+# (E2ESeeder) and the mod server's service account, on http://127.0.0.1:8000/api. Started and stopped by
+# kit/lib/local.mjs; the env file (APP_KEY, service account) is generated per run and never committed.
+name: arf-playtest-api
+
+x-env: &env
+  env_file: ["${ARF_API_ENV_FILE:-/dev/null}"]
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: arffornia
+      POSTGRES_USER: laravel
+      POSTGRES_PASSWORD: laravel
+    # tmpfs and buffers count against mem_limit: small buffers and WAL leave room for the data.
+    command: ["postgres", "-c", "shared_buffers=32MB", "-c", "max_wal_size=64MB", "-c", "min_wal_size=32MB"]
+    tmpfs: ["/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-q", "-U", "laravel", "-d", "arffornia"]
+      interval: 2s
+      retries: 60
+    mem_limit: 256m
+
+  app:
+    image: ghcr.io/arffornia/arffornia_website:main
+    <<: *env
+    depends_on:
+      db: { condition: service_healthy }
+    # Same start as the staging seed Job and the chart: migrate, seed, sync the service accounts, then php-fpm.
+    command:
+      - /bin/sh
+      - -c
+      - |
+        set -eu
+        php artisan migrate --force
+        php artisan db:seed --class='Database\Seeders\E2ESeeder' --force
+        php artisan app:sync-service-accounts
+        exec php-fpm
+    mem_limit: 384m
+
+  web:
+    image: ghcr.io/arffornia/nginx_arffornia_website:main
+    environment:
+      TARGET_HOST: app
+      TARGET_PORT: "9000"
+      LISTEN_PORT: "80"
+    depends_on: [app]
+    ports: ["127.0.0.1:8000:80"]
+    mem_limit: 64m

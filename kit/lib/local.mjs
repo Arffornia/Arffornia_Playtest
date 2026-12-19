@@ -1,19 +1,29 @@
 // `--local`: the environment on this machine, for when the cluster is off (spec 016, D14).
 //
-// - light: the mod PR alone (NeoForge dev server + a client that joins it), ~4 GB RAM;
+// - light: the mod PR alone (NeoForge dev server + a client that joins it), ~4 GB RAM, plus the website API on
+//   staging seed data (~0.7 GB, Docker) so the graph, shop and progression work; --no-api skips it;
 // - full: the pack at a Provisioning PR, in the production server image (Docker), ~12 GB;
 // - web: the website PR with its docker compose dev stack.
 // One local environment at a time (Brian's resource rule): the lock file enforces it.
 import { execFileSync, spawn } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export const HOME = process.env.ARF_PLAYTEST_HOME || path.join(os.homedir(), '.arffornia-playtest');
 const LOCK = path.join(HOME, 'env.lock.json');
 // Where the repositories are cloned (one folder per repo) and where PR worktrees go.
 const REPOS = process.env.ARF_REPOS || path.join(os.homedir(), 'arffornia');
 const WT = process.env.ARF_WORKTREES || path.join(REPOS, 'wt');
+
+// The website API of the light environment (kit/local-api/compose.yaml) answers where the mod looks by default.
+export const API_COMPOSE = fileURLToPath(new URL('../local-api/compose.yaml', import.meta.url));
+export const API_PROJECT = 'arf-playtest-api';
+export const API_BASE = 'http://127.0.0.1:8000/api';
+// The first run pulls the website, nginx and Postgres images.
+const API_TIMEOUT_MIN = Number(process.env.ARF_PLAYTEST_API_TIMEOUT_MIN) || 10;
 
 const SERVER_READY = /Done \(\d/;
 const CLIENT_JOINING = /Connecting to localhost/;
@@ -77,7 +87,7 @@ export function writeFile(file, { content, set, sep = '=' }) {
 
 const killGroup = (pid) => { try { process.kill(-pid, 'SIGTERM'); } catch { try { process.kill(pid, 'SIGTERM'); } catch { /* gone */ } } };
 
-export const readLock = () => { try { return JSON.parse(fs.readFileSync(LOCK, 'utf8')); } catch { return null; } };
+export const readLock = (file = LOCK) => { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; } };
 
 export function localKind(r, opts) {
   if (opts.full) return 'full';
@@ -88,7 +98,7 @@ export function localKind(r, opts) {
   return 'none';
 }
 
-export function plan(r, kind) {
+export function plan(r, kind, { api = true } = {}) {
   const repo = path.join(REPOS, r.repo);
   const wt = path.join(WT, `playtest-${r.repo}-${r.n}`);
   const steps = [];
@@ -112,6 +122,7 @@ export function plan(r, kind) {
     // On a fresh run dir the client opens the accessibility onboarding screen, which skips Quick Play.
     steps.push(['write', [path.join(wt, 'run', 'options.txt')], { content: 'onboardAccessibility:false\n', set: { onboardAccessibility: 'false' }, sep: ':' }]);
     steps.push(['write', [initScript], { content: QUICK_PLAY_INIT }]);
+    if (api) steps.push(['api', [API_COMPOSE], { runDir: path.join(wt, 'run'), envFile: path.join(HOME, 'local-api', 'api.env'), timeoutMin: API_TIMEOUT_MIN }]);
     steps.push(['sh', ['-c', `cd ${wt} && ${gradle(wt, 'runServer')}`], { background: 'server', logDir: logs, wait: SERVER_READY, timeoutMin: SERVER_TIMEOUT_MIN }]);
     steps.push(['sh', ['-c', `cd ${wt} && ${gradle(wt, `runClient --init-script ${initScript}`)}`], { background: 'client', logDir: logs, wait: CLIENT_JOINING, timeoutMin: CLIENT_TIMEOUT_MIN }]);
   } else if (kind === 'full') {
@@ -125,21 +136,124 @@ export function plan(r, kind) {
   return { wt, steps };
 }
 
+// A new service account per run: the secret only goes to the compose env file and the mod's server config (both 0600).
+export function newApiCredentials() {
+  return {
+    appKey: `base64:${crypto.randomBytes(32).toString('base64')}`,
+    clientId: crypto.randomUUID(),
+    clientSecret: crypto.randomBytes(32).toString('base64url'),
+  };
+}
+
+// Mirrors the staging config map (infra k8s/config/arffornia/staging/config.yaml) and its service account.
+export const apiEnv = (c) => `${[
+  'APP_NAME=Arffornia Playtest', 'APP_ENV=staging', 'APP_DEBUG=false', 'APP_URL=http://127.0.0.1:8000', `APP_KEY=${c.appKey}`,
+  'LOG_CHANNEL=stderr', 'DB_CONNECTION=pgsql', 'DB_HOST=db', 'DB_PORT=5432', 'DB_DATABASE=arffornia', 'DB_USERNAME=laravel',
+  'DB_PASSWORD=laravel', 'SESSION_DRIVER=database', 'CACHE_STORE=database', 'QUEUE_CONNECTION=database', 'BROADCAST_CONNECTION=log',
+  'PROGRESSION_ICON_BASE=https://arffornia.com/images/item_textures/',
+  'SVC_ACCOUNT_MINECRAFT_NAME=Playtest local server', 'SVC_ACCOUNT_MINECRAFT_ROLES=progression_editor,user_editor,team_editor,reward_service',
+  `SVC_ACCOUNT_MINECRAFT_CLIENT_ID=${c.clientId}`, `SVC_ACCOUNT_MINECRAFT_CLIENT_SECRET=${c.clientSecret}`,
+].join('\n')}\n`;
+
+// Sets string keys of one table in a NeoForge TOML config, keeping its comments and other keys. Before the first run
+// the file does not exist yet: NeoForge fills in the rest of it.
+export function setToml(file, table, values) {
+  let text = '';
+  try { text = fs.readFileSync(file, 'utf8'); } catch { /* first run */ }
+  const header = new RegExp(`^\\[${table}\\][ \\t]*$`, 'm');
+  const missing = [];
+  for (const [k, v] of Object.entries(values)) {
+    const line = `${k} = ${JSON.stringify(v)}`;
+    const existing = new RegExp(`^([ \\t]*)${k}\\s*=.*$`, 'm');
+    if (existing.test(text)) text = text.replace(existing, (_, indent) => `${indent}${line}`);
+    else missing.push(`\t${line}`);
+  }
+  if (missing.length && header.test(text)) text = text.replace(header, (h) => [h, ...missing].join('\n'));
+  else if (missing.length) text = `${text.replace(/\n?$/, text ? '\n' : '')}[${table}]\n${missing.join('\n')}\n`;
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, text, { mode: 0o600 });
+  fs.chmodSync(file, 0o600);
+}
+
+const compose = (args, { env = {}, timeoutMs } = {}) => execFileSync('docker', ['compose', '-p', API_PROJECT, ...args], { env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'], timeout: timeoutMs }).toString();
+const lastLines = (e) => String(e.stderr?.length ? e.stderr : e.message).trim().split('\n').slice(-5).join('\n');
+
+export function stopApi(run = compose) {
+  try { run(['down', '-v', '--remove-orphans']); } catch { /* not running */ }
+}
+
+// Ready when the mod's first two calls succeed: the service token and the published progression model.
+export async function apiReady(base, { clientId, clientSecret }, fetchImpl = fetch) {
+  try {
+    const token = await fetchImpl(`${base}/auth/token/svc`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ client_id: clientId, client_secret: clientSecret }),
+    });
+    if (token.status !== 200) return false;
+    const model = await fetchImpl(`${base}/progression/model`, { headers: { Accept: 'application/json' } });
+    return model.status === 200;
+  } catch { return false; }
+}
+
+export async function startApi({ runDir, envFile, timeoutMin }, { log = console.log, progress = (t) => process.stdout.write(t), everyMs = 3000, run = compose, fetchImpl = fetch } = {}) {
+  const timeoutMs = timeoutMin * 60e3;
+  // A stack left by a killed run keeps its seeded database, and the seed cannot run twice on it.
+  stopApi(run);
+  const creds = newApiCredentials();
+  fs.mkdirSync(path.dirname(envFile), { recursive: true });
+  fs.writeFileSync(envFile, apiEnv(creds), { mode: 0o600 });
+  fs.chmodSync(envFile, 0o600);
+  progress(`starting the website API on ${API_BASE} (up to ${timeoutMin} min)`);
+  // :main moves with every Website merge; offline, the images already here still do.
+  try { run(['-f', API_COMPOSE, 'pull', '--quiet', 'app', 'web'], { timeoutMs: Math.min(3 * 60e3, timeoutMs) }); } catch (e) { log(`\ncould not refresh the website images, using the local ones: ${lastLines(e)}`); }
+  try {
+    run(['-f', API_COMPOSE, 'up', '-d', '--quiet-pull'], { env: { ARF_API_ENV_FILE: envFile }, timeoutMs });
+  } catch (e) {
+    stopApi(run);
+    throw new Error(`the website API did not start (docker compose up): ${lastLines(e)}`);
+  }
+  const start = Date.now();
+  while (!(await apiReady(API_BASE, creds, fetchImpl))) {
+    let state = '';
+    try { state = run(['ps', '-a', '--format', '{{.Service}} {{.State}}']); } catch { /* compose gone */ }
+    const dead = /^(app|db|web) exited/m.exec(state);
+    if (dead || Date.now() - start >= timeoutMs) {
+      let logs = '';
+      try { logs = run(['logs', '--no-color', '--tail', '30', 'app']); } catch { /* compose gone */ }
+      stopApi(run);
+      throw new Error(`the website API ${dead ? `stopped (${dead[1]} exited)` : `did not answer after ${timeoutMin} min`}. Last lines of its log:\n${logs.trim()}`);
+    }
+    await new Promise((s) => setTimeout(s, everyMs));
+    progress('.');
+  }
+  log(' ready');
+  const configDir = path.join(runDir, 'config');
+  setToml(path.join(configDir, 'arffornia-common.toml'), 'api', { baseUrl: API_BASE });
+  setToml(path.join(configDir, 'arffornia-server.toml'), 'api', { clientId: creds.clientId, clientSecret: creds.clientSecret });
+  // NeoForge rewrites an incomplete config through a temp file with the default mode: the folder keeps the secret private.
+  fs.chmodSync(configDir, 0o700);
+  log(`website API: ${API_BASE}, with a new service account in ${path.join(configDir, 'arffornia-server.toml')}`);
+}
+
 const show = ([cmd, args, o]) => (cmd === 'write'
   ? `  write ${args[0]}`
-  : `  $ ${cmd} ${args.map((a) => (/\s/.test(a) ? JSON.stringify(a) : a)).join(' ')}${o?.background ? '   &' : ''}`);
+  : cmd === 'api'
+    ? `  $ docker compose -f ${args[0]} up -d   (website API on ${API_BASE}, staging seed; writes its URL and a new service account into ${o.runDir}/config)`
+    : `  $ ${cmd} ${args.map((a) => (/\s/.test(a) ? JSON.stringify(a) : a)).join(' ')}${o?.background ? '   &' : ''}`);
 
 // Runs the plan; a background step with `wait` must print it before the next step starts. On any failure (or a
 // signal) every process started so far is stopped, since nothing else could find them without the lock.
-export async function runSteps(steps, { log = console.log, progress = (t) => process.stdout.write(t), everyMs = 5000 } = {}) {
+export async function runSteps(steps, { log = console.log, progress = (t) => process.stdout.write(t), everyMs = 5000, api = { start: startApi, stop: stopApi } } = {}) {
   const pids = [];
-  const stopAll = () => pids.forEach(killGroup);
+  let apiStarted = false;
+  const stopAll = () => { pids.forEach(killGroup); if (apiStarted) api.stop(); };
   const onSignal = (sig) => { stopAll(); process.exit(128 + os.constants.signals[sig]); };
   const signals = ['SIGINT', 'SIGTERM', 'SIGHUP'];
   signals.forEach((sig) => process.once(sig, onSignal));
   try {
     for (const [cmd, args, o] of steps) {
       if (cmd === 'write') { writeFile(args[0], o); continue; }
+      if (cmd === 'api') { apiStarted = true; await api.start(o, { log, progress }); continue; }
       if (!o?.background) { execFileSync(cmd, args, { stdio: 'inherit' }); continue; }
       const logDir = o.logDir || HOME;
       fs.mkdirSync(logDir, { recursive: true });
@@ -164,31 +278,32 @@ export async function runSteps(steps, { log = console.log, progress = (t) => pro
   } finally {
     signals.forEach((sig) => process.removeListener(sig, onSignal));
   }
-  return pids;
+  return { pids, api: apiStarted };
 }
 
 export async function upLocal(r, opts, log = console.log) {
   const kind = localKind(r, opts);
   const lock = readLock();
   if (lock && !opts['dry-run']) throw new Error(`a local environment is already running (${lock.pr}, ${lock.kind}). Run "playtest down --local" first: one at a time.`);
-  const p = plan(r, kind);
+  const p = plan(r, kind, { api: !opts['no-api'] });
   log(`local environment: ${kind}`);
   p.steps.forEach((s) => log(show(s)));
   if (opts['dry-run']) return { kind, steps: p.steps };
   fs.mkdirSync(HOME, { recursive: true });
   if (kind === 'light') log('The first run downloads Minecraft and compiles the mod: the server can take several minutes.');
-  const pids = await runSteps(p.steps, { log });
-  fs.writeFileSync(LOCK, JSON.stringify({ pr: r.ref, kind, wt: p.wt, pids, at: new Date().toISOString() }, null, 1));
-  if (kind === 'light') log('The client is joining localhost:25565. Stop both with: playtest down --local');
+  const { pids, api } = await runSteps(p.steps, { log });
+  fs.writeFileSync(LOCK, JSON.stringify({ pr: r.ref, kind, wt: p.wt, pids, api, at: new Date().toISOString() }, null, 1));
+  if (kind === 'light') log(`The client is joining localhost:25565. Stop ${api ? 'the server, the client and the website API' : 'both'} with: playtest down --local`);
   return { kind, steps: p.steps };
 }
 
-export function downLocal(log = console.log) {
-  const lock = readLock();
+export function downLocal(log = console.log, { lockFile = LOCK, stop = stopApi } = {}) {
+  const lock = readLock(lockFile);
   if (!lock) return log('no local environment is running');
   (lock.pids || []).forEach(killGroup);
+  if (lock.api) stop();
   if (lock.kind === 'full') { try { execFileSync('docker', ['rm', '-f', 'arf-playtest'], { stdio: 'ignore' }); } catch { /* not running */ } }
   if (lock.kind === 'web') { try { execFileSync('sh', ['-c', `cd ${lock.wt} && docker compose -f docker-compose-dev.yaml down`], { stdio: 'ignore' }); } catch { /* not running */ } }
-  fs.rmSync(LOCK);
+  fs.rmSync(lockFile);
   log(`stopped ${lock.pr}. The worktree stays at ${lock.wt} (git worktree remove it when done).`);
 }

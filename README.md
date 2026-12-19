@@ -106,6 +106,11 @@ write anything else, and the reaper removes anything else it finds.
   stops both and prints the last lines of its log. The logs are in `<worktree>/run/playtest/`. Closing
   the game client stops the server (and the website API) too, and frees the lock; `watch.log` says when.
 
+  Both runs also load **Create**, at the version the PR's `build.gradle` names (`compileOnly`, declared optional in
+  its `neoforge.mods.toml`). The shipped tutorials need it: the tour's sandbox milestone delivers
+  `create:andesite_alloy` and unlocks `create:hand_crank`, so without it the tour cannot load. It keeps
+  the PR test close to what a new player meets; the rest of the pack stays in the full environment.
+
   The player who joins is a server **operator** (level 4), so every command works: the server's Gradle run writes
   `run/ops.json` for the name the PR's `client` run passes (`--username`, `Dev` if it sets none) with the
   offline UUID the server derives from it (`online-mode=false` ignores the client's `--uuid`). Once the client

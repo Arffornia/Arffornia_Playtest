@@ -106,6 +106,18 @@ write anything else, and the reaper removes anything else it finds.
   stops both and prints the last lines of its log. The logs are in `<worktree>/run/playtest/`. Closing
   the game client stops the server (and the website API) too, and frees the lock; `watch.log` says when.
 
+  The player who joins is a server **operator** (level 4), so every command works: the server's Gradle run writes
+  `run/ops.json` for the name the PR's `client` run passes (`--username`, `Dev` if it sets none) with the
+  offline UUID the server derives from it (`online-mode=false` ignores the client's `--uuid`). Once the client
+  joins, `playtest` checks the name it logged against `ops.json` and says `operator: <name>` or warns.
+  `--no-op` removes that player from `ops.json`, to test as a regular player.
+
+  The client renders on the **host GPU**. The mod's dev shell forces software rendering (llvmpipe) for the
+  agents' headless screenshots; for the interactive client, `playtest` unsets `LIBGL_ALWAYS_SOFTWARE`,
+  `__GLX_VENDOR_LIBRARY_NAME` and `LIBGL_DRIVERS_PATH` and puts `/run/opengl-driver/lib` (and `-32`) first in
+  `LD_LIBRARY_PATH` on NixOS. Once the client joins, it prints the renderer (`GPU: NVIDIA GeForce ...`) or a loud
+  warning if it is still software. `--software-gl` keeps the dev shell's software rendering. The server is unaffected.
+
   Before the server, the light environment starts the **website API** (`kit/local-api/compose.yaml`,
   project `arf-playtest-api`): the `ghcr.io/arffornia/arffornia_website:main` and
   `nginx_arffornia_website:main` images with their own Postgres, migrated and seeded like staging

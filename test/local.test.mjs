@@ -1,11 +1,12 @@
 // `--local` light environment: the plan and the server waiter. Run: npm test
+import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { plan, waitForLog, writeFile, runSteps, setToml, apiEnv, apiReady, newApiCredentials, startApi, downLocal, upLocal, watchClient, API_BASE } from '../kit/lib/local.mjs';
+import { plan, opsInit, offlineUuid, clientReport, HOST_GL, glRenderer, waitForLog, writeFile, runSteps, setToml, apiEnv, apiReady, newApiCredentials, startApi, downLocal, upLocal, watchClient, API_BASE } from '../kit/lib/local.mjs';
 import { parseArgs } from '../kit/playtest.mjs';
 
 const PR = { repo: 'Arffornia_Mods', slug: 'Arffornia/Arffornia_Mods', n: 250, ref: 'Arffornia/Arffornia_Mods#250' };
@@ -318,4 +319,88 @@ test('the detached watcher stops the server once the client closes, and leaves a
   await new Promise((s) => setTimeout(s, 100));
 
   assert.deepEqual([alive(server.pid), fs.existsSync(lockFile), /client closed: stopped the server\./.test(out)], [false, true, true]);
+});
+
+const bgCommands = (steps) => Object.fromEntries(steps.filter(([, , o]) => o?.background).map(([, args, o]) => [o.background, args[1]]));
+
+test('light plan runs the client on the host GPU and leaves the server alone', () => {
+  const { steps } = plan(PR, 'light');
+
+  const { server, client } = bgCommands(steps);
+
+  assert.deepEqual([client.includes(HOST_GL), server.includes(HOST_GL)], [true, false]);
+});
+
+test('light plan with --software-gl keeps the dev shell software rendering for the client', () => {
+  const { steps } = plan(PR, 'light', { softwareGl: true });
+
+  const { client } = bgCommands(steps);
+
+  assert.equal(client.includes(HOST_GL), false);
+});
+
+test('the host GPU prelude drops the forced software GL and keeps the dev shell libraries after the host driver', () => {
+  const env = { PATH: process.env.PATH, LIBGL_ALWAYS_SOFTWARE: '1', __GLX_VENDOR_LIBRARY_NAME: 'mesa', LIBGL_DRIVERS_PATH: '/nix/store/x-mesa/lib/dri', LD_LIBRARY_PATH: '/nix/store/x-libglvnd/lib:/nix/store/x-glfw/lib' };
+  const host = ['/run/opengl-driver/lib', '/run/opengl-driver-32/lib'].filter((d) => fs.existsSync(d));
+
+  const out = execFileSync('sh', ['-c', `${HOST_GL}echo "$LIBGL_ALWAYS_SOFTWARE|$__GLX_VENDOR_LIBRARY_NAME|$LIBGL_DRIVERS_PATH|$LD_LIBRARY_PATH"`], { env }).toString().trim();
+
+  assert.equal(out, `|||${[...host, env.LD_LIBRARY_PATH].join(':')}`);
+});
+
+test('glRenderer reads the GPU from the early window line and flags software rendering', () => {
+  const nvidia = '[16:15:50] [pool-2-thread-1/INFO] [EARLYDISPLAY/]: GL info: NVIDIA GeForce RTX 5080/PCIe/SSE2 GL version 4.6.0 NVIDIA 595.112.07, NVIDIA Corporation';
+  const mesa = '[16:15:50] [pool-2-thread-1/INFO] [EARLYDISPLAY/]: GL info: llvmpipe (LLVM 21.1.8, 256 bits) GL version 4.6 (Core Profile) Mesa 26.1.8, Mesa';
+
+  const seen = [glRenderer(nvidia), glRenderer(mesa), glRenderer('Setting user: Dev')];
+
+  assert.deepEqual(seen, [{ renderer: 'NVIDIA GeForce RTX 5080', software: false }, { renderer: 'llvmpipe (LLVM 21.1.8, 256 bits)', software: true }, null]);
+});
+
+const written = (steps, name) => steps.find(([cmd, [file]]) => cmd === 'write' && file.endsWith(name))[2].content;
+
+test('light plan gives the server only the ops init script, never the client-only WebGUI', () => {
+  const { steps } = plan(PR, 'light');
+
+  const { server, client } = bgCommands(steps);
+
+  assert.deepEqual([/runServer --init-script \S+ops\.init\.gradle$/.test(server.split("'")[1]), /runClient --init-script \S+quickplay\.init\.gradle/.test(client), written(steps, 'ops.init.gradle').includes('webgui')], [true, true, false]);
+});
+
+test('--no-op on the command line removes the player from ops.json instead of adding it', async () => {
+  const { opts } = parseArgs(['up', '--local', '--no-op', '--software-gl', PR.ref, '--dry-run']);
+
+  const { steps } = await upLocal(PR, opts, () => {});
+
+  const script = written(steps, 'ops.init.gradle');
+  assert.deepEqual([script.includes('ops.json'), script.includes('level: 4'), bgCommands(steps).client.includes(HOST_GL)], [true, false, false]);
+});
+
+test('offlineUuid gives the UUID an offline-mode server gives the Mods dev player', () => {
+  assert.equal(offlineUuid('The_Gost_sniper'), '2e37710b-badc-3da5-9394-c457da548c14');
+});
+
+const CLIENT_LOG = '[16:22:32] [pool-2-thread-1/INFO] [EARLYDISPLAY/]: GL info: NVIDIA GeForce RTX 5080/PCIe/SSE2 GL version 4.6.0 NVIDIA 595.112.07, NVIDIA Corporation\n[16:22:37] [Render thread/INFO] [minecraft/Minecraft]: Setting user: The_Gost_sniper\n';
+const OPS = JSON.stringify([{ uuid: '2e37710b-badc-3da5-9394-c457da548c14', name: 'The_Gost_sniper', level: 4, bypassesPlayerLimit: false }]);
+
+test('clientReport names the GPU and confirms the player is op', () => {
+  assert.deepEqual(clientReport(CLIENT_LOG, OPS), ['GPU: NVIDIA GeForce RTX 5080', 'operator: The_Gost_sniper (level 4)']);
+});
+
+test('clientReport warns loudly when the client still renders in software', () => {
+  const log = CLIENT_LOG.replace('NVIDIA GeForce RTX 5080/PCIe/SSE2 GL version 4.6.0', 'llvmpipe (LLVM 21.1.8, 256 bits) GL version 4.6');
+
+  const [gpu] = clientReport(log, OPS);
+
+  assert.match(gpu, /WARNING: the client renders in SOFTWARE \(llvmpipe .*The host GPU driver was not picked up/);
+});
+
+test('clientReport warns when ops.json does not op the player who really joins', () => {
+  const report = clientReport(CLIENT_LOG, JSON.stringify([{ uuid: '2e37710b-badc-3da5-9394-c457da548c14', name: 'Dev', level: 4 }]));
+
+  assert.match(report[1], /WARNING: The_Gost_sniper is not a server operator/);
+});
+
+test('clientReport says nothing about operators with --no-op', () => {
+  assert.deepEqual(clientReport(CLIENT_LOG, '', { op: false }), ['GPU: NVIDIA GeForce RTX 5080']);
 });

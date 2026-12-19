@@ -100,7 +100,10 @@ write anything else, and the reaper removes anything else it finds.
   homelab is off. The files stay, so the environments come back by themselves.
 - **`--local`:** when the cluster is off, `playtest up <pr> --local` runs the light (one mod),
   full (the pack, in Docker) or website (docker compose) environment on this machine. One at a
-  time; `playtest down --local` stops it.
+  time; `playtest down --local` stops it. The light environment starts the dev server and waits
+  for it, then starts a dev client that joins it. If either dies, or is not ready in time (server
+  25 min, client 20 min; `ARF_PLAYTEST_SERVER_TIMEOUT_MIN`, `ARF_PLAYTEST_CLIENT_TIMEOUT_MIN`), it
+  stops both and prints the last lines of its log. The logs are in `<worktree>/run/playtest/`.
 
 ## How the cluster side works
 

@@ -281,6 +281,19 @@ export async function runSteps(steps, { log = console.log, progress = (t) => pro
   return { pids, api: apiStarted };
 }
 
+const isAlive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
+
+// Closing the game window must not leave the dev server (and the API) running for hours: once the client process is
+// gone, stop the server and the API and free the lock. Runs detached (kit/lib/watch.mjs) after `up` returns.
+export async function watchClient({ clientPid, serverPid, api, lockFile = LOCK }, { log = console.log, everyMs = 5000, stop = stopApi } = {}) {
+  while (isAlive(clientPid)) await new Promise((s) => setTimeout(s, everyMs));
+  killGroup(serverPid);
+  if (api) stop();
+  const lock = readLock(lockFile);
+  if (lock?.pids?.includes(clientPid)) fs.rmSync(lockFile, { force: true });
+  log(`${new Date().toISOString()} the client closed: stopped the server${api ? ' and the website API' : ''}.`);
+}
+
 export async function upLocal(r, opts, log = console.log) {
   const kind = localKind(r, opts);
   const lock = readLock();
@@ -292,8 +305,21 @@ export async function upLocal(r, opts, log = console.log) {
   fs.mkdirSync(HOME, { recursive: true });
   if (kind === 'light') log('The first run downloads Minecraft and compiles the mod: the server can take several minutes.');
   const { pids, api } = await runSteps(p.steps, { log });
+  let watchLog = null;
+  if (kind === 'light' && pids.length === 2) {
+    const [serverPid, clientPid] = pids;
+    watchLog = path.join(p.wt, 'run', 'playtest', 'watch.log');
+    const out = fs.openSync(watchLog, 'a');
+    const w = spawn(process.execPath, [fileURLToPath(new URL('./watch.mjs', import.meta.url)), JSON.stringify({ clientPid, serverPid, api, lockFile: LOCK })], { detached: true, stdio: ['ignore', out, out] });
+    fs.closeSync(out);
+    w.unref();
+    pids.push(w.pid);
+  }
   fs.writeFileSync(LOCK, JSON.stringify({ pr: r.ref, kind, wt: p.wt, pids, api, at: new Date().toISOString() }, null, 1));
-  if (kind === 'light') log(`The client is joining localhost:25565. Stop ${api ? 'the server, the client and the website API' : 'both'} with: playtest down --local`);
+  if (kind === 'light') {
+    log(`The client is joining localhost:25565. Closing it stops the server${api ? ' and the website API' : ''} too (${watchLog}).`);
+    log('Or stop everything with: playtest down --local');
+  }
   return { kind, steps: p.steps };
 }
 

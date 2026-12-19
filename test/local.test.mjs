@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { plan, waitForLog, writeFile, runSteps, setToml, apiEnv, apiReady, newApiCredentials, startApi, downLocal, upLocal, API_BASE } from '../kit/lib/local.mjs';
+import { plan, waitForLog, writeFile, runSteps, setToml, apiEnv, apiReady, newApiCredentials, startApi, downLocal, upLocal, watchClient, API_BASE } from '../kit/lib/local.mjs';
 import { parseArgs } from '../kit/playtest.mjs';
 
 const PR = { repo: 'Arffornia_Mods', slug: 'Arffornia/Arffornia_Mods', n: 250, ref: 'Arffornia/Arffornia_Mods#250' };
@@ -282,4 +282,40 @@ test('--no-api on the command line reaches the plan and keeps the PR ref', async
   const { steps } = await upLocal(PR, opts, () => {});
 
   assert.deepEqual([pos, steps.some(([cmd]) => cmd === 'api')], [['up', PR.ref], false]);
+});
+
+test('closing the client stops the server and the website API, frees the lock and says so', async () => {
+  const dir = tmpDir();
+  const server = spawn('sleep', ['60'], { detached: true, stdio: 'ignore' });
+  const client = spawn('sleep', ['60'], { detached: true, stdio: 'ignore' });
+  const lockFile = path.join(dir, 'env.lock.json');
+  fs.writeFileSync(lockFile, JSON.stringify({ pids: [server.pid, client.pid], api: true }));
+  const out = [];
+  let stopped = 0;
+  const watching = watchClient({ clientPid: client.pid, serverPid: server.pid, api: true, lockFile }, { log: (l) => out.push(l), everyMs: 20, stop: () => { stopped++; } });
+
+  process.kill(client.pid);
+  await new Promise((s) => client.on('exit', s));
+  await watching;
+  await new Promise((s) => setTimeout(s, 100));
+
+  assert.deepEqual([alive(server.pid), stopped, fs.existsSync(lockFile), /client closed: stopped the server and the website API/.test(out.join())], [false, 1, false, true]);
+});
+
+test('the detached watcher stops the server once the client closes, and leaves another environment\'s lock alone', async () => {
+  const dir = tmpDir();
+  const server = spawn('sleep', ['60'], { detached: true, stdio: 'ignore' });
+  const client = spawn('sleep', ['60'], { detached: true, stdio: 'ignore' });
+  const lockFile = path.join(dir, 'env.lock.json');
+  fs.writeFileSync(lockFile, JSON.stringify({ pids: [1, 2] }));
+  const watcher = spawn(process.execPath, [new URL('../kit/lib/watch.mjs', import.meta.url).pathname, JSON.stringify({ clientPid: client.pid, serverPid: server.pid, api: false, lockFile })], { stdio: ['ignore', 'pipe', 'inherit'] });
+  let out = '';
+  watcher.stdout.on('data', (d) => { out += d; });
+  await new Promise((s) => setTimeout(s, 300));
+
+  process.kill(client.pid);
+  await new Promise((s) => watcher.on('exit', s));
+  await new Promise((s) => setTimeout(s, 100));
+
+  assert.deepEqual([alive(server.pid), fs.existsSync(lockFile), /client closed: stopped the server\./.test(out)], [false, true, true]);
 });

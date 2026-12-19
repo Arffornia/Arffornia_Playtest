@@ -103,7 +103,8 @@ write anything else, and the reaper removes anything else it finds.
   time; `playtest down --local` stops it. The light environment starts the dev server and waits
   for it, then starts a dev client that joins it. If either dies, or is not ready in time (server
   25 min, client 20 min; `ARF_PLAYTEST_SERVER_TIMEOUT_MIN`, `ARF_PLAYTEST_CLIENT_TIMEOUT_MIN`), it
-  stops both and prints the last lines of its log. The logs are in `<worktree>/run/playtest/`.
+  stops both and prints the last lines of its log. The logs are in `<worktree>/run/playtest/`. Closing
+  the game client stops the server (and the website API) too, and frees the lock; `watch.log` says when.
 
   Before the server, the light environment starts the **website API** (`kit/local-api/compose.yaml`,
   project `arf-playtest-api`): the `ghcr.io/arffornia/arffornia_website:main` and

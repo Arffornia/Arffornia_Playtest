@@ -29,7 +29,7 @@
           # The kit shells out to gh (REST only) and git; Java 21 runs `--local` environments.
           # The whole kit (lib/, checklists/) goes to the store, not only the entry file.
           runtimeInputs = [ pkgs.nodejs_22 pkgs.gh pkgs.git pkgs.jdk21_headless ]
-            ++ pkgs.lib.optionals pkgs.stdenv.isLinux [ pkgs.portablemc ];
+            ++ pkgs.lib.optionals pkgs.stdenv.isLinux [ pkgs.portablemc pkgs.util-linux ];
           text = pkgs.lib.optionalString pkgs.stdenv.isLinux ''
             export ARF_DEMO_JAVA=${pkgs.jdk21}/bin/java
             export ARF_DEMO_LIBS=${demoLibs}

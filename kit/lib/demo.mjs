@@ -138,8 +138,9 @@ export function rcon(commands, password, port = RCON_PORT) {
 
 const rconPassword = () => /^rcon\.password=(.+)$/m.exec(fs.readFileSync(path.join(SERVER, 'server.properties'), 'utf8'))[1];
 
+// In its own session, so Ctrl+C in the terminal cannot interrupt the final `down`.
 function compose(args, { env = {}, timeoutMs } = {}) {
-  return execFileSync('docker', ['compose', '-p', PROJECT, ...args], { env: { ...process.env, ...PINS.images, ...env }, stdio: ['ignore', 'pipe', 'pipe'], timeout: timeoutMs }).toString();
+  return execFileSync('setsid', ['--wait', 'docker', 'compose', '-p', PROJECT, ...args], { env: { ...process.env, ...PINS.images, ...env }, stdio: ['ignore', 'pipe', 'pipe'], timeout: timeoutMs }).toString();
 }
 
 // One goal every two seconds: each is a separate call to the website, which refuses a goal whose requirement is not done yet.
@@ -181,25 +182,36 @@ async function startWebsite(log) {
 // Both run detached, so Ctrl+C reaches this process only and the world is saved before anything dies.
 const killGroup = (child, signal) => { try { process.kill(-child.pid, signal); } catch { /* gone */ } };
 const isGone = (child) => child.exitCode !== null || child.signalCode !== null;
-const isAlive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
 const wait = (ms) => new Promise((s) => { setTimeout(s, ms); });
 
 const readRun = () => { try { return JSON.parse(fs.readFileSync(DEMO_LOCK, 'utf8')); } catch { return null; } };
-const isRunning = () => { const run = readRun(); return !!run && isAlive(run.pid); };
+// The number of a dead process can be given to another one.
+const isRunning = () => { try { return fs.readFileSync(`/proc/${readRun().pid}/cmdline`, 'utf8').split('\0').includes('demo'); } catch { return false; } };
 
 // FTB Chunks asks LuckPerms about each player who leaves; stopping closes LuckPerms first, so a player still online
 // makes the stop fail before the world is saved.
 const askServerToStop = () => rcon(['kick @a', 'save-all flush', 'stop'], rconPassword());
 
-// A demo killed from outside leaves its server behind, holding the world and the ports.
-async function stopOrphan(log) {
-  const pid = readRun()?.server;
-  const isOurs = () => { try { return fs.readlinkSync(`/proc/${pid}/cwd`) === SERVER; } catch { return false; } };
-  if (!pid || !isOurs()) return;
-  log('stopping the server a previous demo left behind');
-  await askServerToStop().catch(() => killGroup({ pid }, 'SIGTERM'));
-  for (let i = 0; i < 60 && isOurs(); i++) await wait(1000);
-  if (isOurs()) killGroup({ pid }, 'SIGKILL');
+// A demo killed from outside leaves its game and its server behind, holding the memory, the world and the ports.
+async function stopOrphans(log) {
+  const run = readRun();
+  const isIn = (pid, dir) => { try { return fs.readlinkSync(`/proc/${pid}/cwd`) === dir; } catch { return false; } };
+  if (run?.client && isIn(run.client, CLIENT)) killGroup({ pid: run.client }, 'SIGTERM');
+  if (run?.server && isIn(run.server, SERVER)) {
+    log('stopping the server a previous demo left behind');
+    await askServerToStop().catch(() => killGroup({ pid: run.server }, 'SIGTERM'));
+    for (let i = 0; i < 60 && isIn(run.server, SERVER); i++) await wait(1000);
+    if (isIn(run.server, SERVER)) killGroup({ pid: run.server }, 'SIGKILL');
+  }
+  fs.rmSync(DEMO_LOCK, { force: true });
+}
+
+// A top-level key, which setToml does not handle.
+function stopLanAnnouncement() {
+  const file = path.join(SERVER, 'config', 'neoforge-server.toml');
+  const line = 'advertiseDedicatedServerToLan = false';
+  const text = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : `${line}\n`;
+  fs.writeFileSync(file, text.replace(/^advertiseDedicatedServerToLan = .*$/m, line));
 }
 
 export async function demo(pos, opts, log = console.log) {
@@ -208,7 +220,7 @@ export async function demo(pos, opts, log = console.log) {
   if (action === 'console') return (await rcon([rest.join(' ')], rconPassword())).forEach((r) => log(r));
   if (action === 'reset') {
     if (isRunning()) throw new Error('close the game first, then run this again');
-    await stopOrphan(log);
+    await stopOrphans(log);
     compose(['down', '--volumes', '--remove-orphans']);
     for (const d of ['world', 'logs']) fs.rmSync(path.join(SERVER, d), { recursive: true, force: true });
     return log('The world, the player and the progression are gone. The next start is a first join.');
@@ -218,7 +230,7 @@ export async function demo(pos, opts, log = console.log) {
   if (isRunning()) throw new Error('the demo is already running');
   if (readLock()) throw new Error('a local environment is running. Run "playtest down --local" first.');
   fs.mkdirSync(ROOT, { recursive: true });
-  await stopOrphan(log);
+  await stopOrphans(log);
   const run = { pid: process.pid };
   fs.writeFileSync(DEMO_LOCK, JSON.stringify(run));
 
@@ -248,6 +260,7 @@ export async function demo(pos, opts, log = console.log) {
     setToml(path.join(CLIENT, 'config', 'arffornia-common.toml'), 'api', { baseUrl: API_BASE });
     // The metrics page has no password and listens on every interface.
     setToml(path.join(SERVER, 'config', 'arffornia-common.toml'), 'metrics', { enabled: false });
+    stopLanAnnouncement();
     fs.writeFileSync(path.join(SERVER, 'eula.txt'), 'eula=true\n');
     fs.writeFileSync(path.join(SERVER, 'server.properties'), serverProperties(crypto.randomBytes(18).toString('base64url')), { mode: 0o600 });
     const datapack = path.join(SERVER, 'world', 'datapacks', 'demo');
@@ -264,7 +277,8 @@ export async function demo(pos, opts, log = console.log) {
     const out = fs.openSync(serverLog, 'w');
     const server = spawn('java', ['-Xms1G', '-Xmx4G', `@${path.relative(SERVER, args)}`, 'nogui'], { cwd: SERVER, detached: true, stdio: ['ignore', out, out] });
     children.push(server);
-    fs.writeFileSync(DEMO_LOCK, JSON.stringify({ ...run, server: server.pid }));
+    run.server = server.pid;
+    fs.writeFileSync(DEMO_LOCK, JSON.stringify(run));
     await waitForLog(serverLog, /Done \(\d/, { exited: () => (isGone(server) ? `exit code ${server.exitCode ?? server.signalCode}` : null), timeoutMs: 10 * 60e3, name: 'server' });
 
     if (stopped) return await stopped;
@@ -278,6 +292,8 @@ export async function demo(pos, opts, log = console.log) {
       '--jvm-arg=-Xmx5G', '--resolution', opts.resolution || '1600x900', '--join-server', '127.0.0.1', '--join-server-port', '25565'],
     { cwd: CLIENT, detached: true, stdio: ['ignore', clientOut, clientOut], env: { ...process.env, LD_LIBRARY_PATH: [process.env.ARF_DEMO_LIBS, '/run/opengl-driver/lib', process.env.LD_LIBRARY_PATH].filter(Boolean).join(':') } });
     children.push(client);
+    run.client = client.pid;
+    fs.writeFileSync(DEMO_LOCK, JSON.stringify(run));
     const code = await new Promise((resolve, reject) => { client.once('exit', resolve); client.once('error', reject); });
     if (code) log(`the game stopped with code ${code}. Last lines of ${clientLog}:\n${tail(clientLog, 15)}`);
   } finally {

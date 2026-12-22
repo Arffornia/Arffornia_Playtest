@@ -393,7 +393,8 @@ export async function upLocal(r, opts, log = console.log) {
   const kind = localKind(r, opts);
   const lock = readLock();
   if (lock && !opts['dry-run']) throw new Error(`a local environment is already running (${lock.pr}, ${lock.kind}). Run "playtest down --local" first: one at a time.`);
-  if (isAlive(readLock(DEMO_LOCK)?.pid) && !opts['dry-run']) throw new Error('"playtest demo" is running. Close its game first: one at a time.');
+  const demo = readLock(DEMO_LOCK);
+  if ((isAlive(demo?.pid) || isAlive(demo?.server)) && !opts['dry-run']) throw new Error('"playtest demo" is running. Close its game, or run "playtest demo reset": one at a time.');
   const p = plan(r, kind, { api: !opts['no-api'], op: !opts['no-op'], softwareGl: !!opts['software-gl'] });
   log(`local environment: ${kind}`);
   p.steps.forEach((s) => log(show(s)));

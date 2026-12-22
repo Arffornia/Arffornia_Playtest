@@ -45,6 +45,21 @@ playtest report Arffornia/Arffornia_Website#115 --verdict ok --notes "..." --pos
 
 A PR URL works too. `playtest help` lists every flag.
 
+### The demo, on this machine
+
+```sh
+nix run github:Arffornia/Arffornia_Playtest -- demo        # the demo pack, a private server and the game; closing the game stops it all
+nix run github:Arffornia/Arffornia_Playtest -- demo reset  # forget the world, the player and the progression
+nix run github:Arffornia/Arffornia_Playtest -- demo console "<command>"  # one command on the running server
+```
+
+Linux with Docker, about 11 GB of free memory and no Microsoft account: the server only listens on this machine
+and does not check who joins. Versions are frozen in `kit/demo/pins.json`, the stages come from
+`kit/demo/model.json`, and everything lives in `~/.arffornia-playtest/demo` (delete it to undo).
+
+In game, `/trigger kit set 1`, `2` or `3` gives the items of a checkpoint: the Elevator and the first goal, the
+Smelter, the Noyau. The contents are the functions of `kit/demo/datapack`.
+
 ### The slots
 
 | Slot | Address | Runs | Cap |

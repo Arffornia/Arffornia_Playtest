@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 export const HOME = process.env.ARF_PLAYTEST_HOME || path.join(os.homedir(), '.arffornia-playtest');
 const LOCK = path.join(HOME, 'env.lock.json');
+export const DEMO_LOCK = path.join(HOME, 'demo', 'running.json');
 // Where the repositories are cloned (one folder per repo) and where PR worktrees go.
 const REPOS = process.env.ARF_REPOS || path.join(os.homedir(), 'arffornia');
 const WT = process.env.ARF_WORKTREES || path.join(REPOS, 'wt');
@@ -392,6 +393,8 @@ export async function upLocal(r, opts, log = console.log) {
   const kind = localKind(r, opts);
   const lock = readLock();
   if (lock && !opts['dry-run']) throw new Error(`a local environment is already running (${lock.pr}, ${lock.kind}). Run "playtest down --local" first: one at a time.`);
+  const demo = readLock(DEMO_LOCK);
+  if ((isAlive(demo?.pid) || isAlive(demo?.server)) && !opts['dry-run']) throw new Error('"playtest demo" is running. Close its game, or run "playtest demo reset": one at a time.');
   const p = plan(r, kind, { api: !opts['no-api'], op: !opts['no-op'], softwareGl: !!opts['software-gl'] });
   log(`local environment: ${kind}`);
   p.steps.forEach((s) => log(show(s)));

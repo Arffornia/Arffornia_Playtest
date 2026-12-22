@@ -1,0 +1,11 @@
+{
+  "about": "Everything the demo test runs, frozen. model.json: docs#205 at 0158520 (make slice-proof, 20/20 milestones), with the stage thresholds 0.8, 0.4 and 0.4 of the demo journey. mods: Arffornia_Mods#274, main with the Smelter screen of #250.",
+  "neoforge": "21.1.172",
+  "neoforgeInstaller": "3fd19389ffc21d528ce5411a7e650d09201c9d7c911578362a17fa94559eb894",
+  "provisioning": "b5decc64dec74944eab471c2b8bfa127d8f5e886",
+  "mods": { "tag": "pr-274", "sha256": { "arffornia.jar": "387f0db4173e1421f754329632b19533b6120f9b7382ba644b8c893facb80286", "arffornia-earlywindow.jar": "705a9134c68a97a3e5c08318403b6391b8ac8863aca74c97ea3bb4c4909e67cb" } },
+  "images": {
+    "ARF_WEBSITE_IMAGE": "ghcr.io/arffornia/arffornia_website@sha256:03536cab6f3c6c2eaad35e45a4c53471ab2ca076acdff357ad5657f969b083e9",
+    "ARF_NGINX_IMAGE": "ghcr.io/arffornia/nginx_arffornia_website@sha256:cebd5d11d76cac581f2e1bac0a450a4973a2ea95a090e89388769aef308ace0b"
+  }
+}

@@ -1,0 +1,3976 @@
+{
+ "schema_version": 1,
+ "version": 0,
+ "status": "draft",
+ "source": "progression_gen.py graph.json, cut to slice-2026-12",
+ "stages": [
+  {
+   "number": 1,
+   "name": {
+    "en": "Stage 1",
+    "fr": "Étape 1"
+   },
+   "threshold": 0.8,
+   "module": [
+    {
+     "item": "arffornia:seed_core",
+     "count": 32
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "name": {
+    "en": "Stage 2",
+    "fr": "Étape 2"
+   },
+   "threshold": 0.4,
+   "module": [
+    {
+     "item": "arffornia:relay_core",
+     "count": 41
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "name": {
+    "en": "Stage 3",
+    "fr": "Étape 3"
+   },
+   "threshold": 0.4,
+   "module": []
+  },
+  {
+   "number": 4,
+   "name": {
+    "en": "Stage 4",
+    "fr": "Étape 4"
+   },
+   "threshold": 0.8,
+   "module": []
+  },
+  {
+   "number": 5,
+   "name": {
+    "en": "Stage 5",
+    "fr": "Étape 5"
+   },
+   "threshold": 0.8,
+   "module": []
+  }
+ ],
+ "graphs": [
+  {
+   "key": "ae2",
+   "name": {
+    "en": "Applied Energistics 2"
+   },
+   "mod_id": "ae2",
+   "branch": "tech",
+   "tags": [
+    "automation",
+    "logistics",
+    "storage",
+    "tech"
+   ],
+   "icon_item": "ae2:energy_acceptor"
+  },
+  {
+   "key": "ars_nouveau",
+   "name": {
+    "en": "Ars Nouveau"
+   },
+   "mod_id": "ars_nouveau",
+   "branch": "magic",
+   "tags": [
+    "automation",
+    "combat",
+    "magic"
+   ],
+   "icon_item": "ars_nouveau:imbuement_chamber"
+  },
+  {
+   "key": "create",
+   "name": {
+    "en": "Create"
+   },
+   "mod_id": "create",
+   "branch": "tech",
+   "tags": [
+    "automation",
+    "logistics",
+    "power",
+    "processing",
+    "tech"
+   ],
+   "icon_item": "create:crushing_wheel"
+  },
+  {
+   "key": "farmersdelight",
+   "name": {
+    "en": "Farmer's Delight"
+   },
+   "mod_id": "farmersdelight",
+   "branch": "tech",
+   "tags": [
+    "farming",
+    "food"
+   ],
+   "icon_item": "farmersdelight:cutting_board"
+  },
+  {
+   "key": "mysticalagriculture",
+   "name": {
+    "en": "Mystical Agriculture"
+   },
+   "mod_id": "mysticalagriculture",
+   "branch": "magic",
+   "tags": [
+    "farming",
+    "magic"
+   ],
+   "icon_item": "mysticalagriculture:awakening_altar"
+  },
+  {
+   "key": "tutorial",
+   "name": {
+    "en": "First steps",
+    "fr": "Premiers pas"
+   },
+   "mod_id": null,
+   "branch": "neutral",
+   "tags": [],
+   "icon_item": "create:hand_crank"
+  }
+ ],
+ "milestones": [
+  {
+   "key": "tutorial/first_power",
+   "graph": "tutorial",
+   "stage": 1,
+   "title": {
+    "en": "First power",
+    "fr": "Première énergie"
+   },
+   "requires": [],
+   "validation": {
+    "type": "deliver",
+    "items": [
+     {
+      "item": "arffornia:drive_core",
+      "count": 4
+     },
+     {
+      "item": "create:andesite_alloy",
+      "count": 32
+     }
+    ]
+   },
+   "unlocks": [
+    {
+     "item": "create:hand_crank",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "create:crafting/kinetics/hand_crank",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/tutorial/first_power",
+        "title": {
+         "en": "First power",
+         "fr": "Première énergie"
+        },
+        "recipe": {
+         "key": {
+          "A": {
+           "item": "create:andesite_alloy"
+          },
+          "C": {
+           "tag": "minecraft:planks"
+          }
+         },
+         "pattern": [
+          "CCC",
+          "  A"
+         ],
+         "result": {
+          "id": "create:hand_crank",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    }
+   ],
+   "effort": null,
+   "power": {
+    "score": 2.0,
+    "depth": 2,
+    "reach": 0,
+    "tier": 0,
+    "needs": [],
+    "keystones": {
+     "create:hand_crank": [
+      "tutorial"
+     ]
+    }
+   },
+   "source": "tool",
+   "description": {
+    "en": "Muscle power: a Create hand crank turns a shaft by hand.",
+    "fr": "La force des bras : la manivelle de Create fait tourner un axe à la main."
+   }
+  },
+  {
+   "key": "tutorial/water_power",
+   "graph": "tutorial",
+   "stage": 1,
+   "title": {
+    "en": "Water power",
+    "fr": "La force de l'eau"
+   },
+   "requires": [
+    "tutorial/first_power"
+   ],
+   "validation": {
+    "type": "deliver",
+    "items": [
+     {
+      "item": "arffornia:tarred_plank",
+      "count": 16
+     },
+     {
+      "item": "create:shaft",
+      "count": 4
+     }
+    ]
+   },
+   "unlocks": [
+    {
+     "item": "create:water_wheel",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "create:crafting/kinetics/water_wheel",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/tutorial/water_power",
+        "title": {
+         "en": "Water power",
+         "fr": "La force de l'eau"
+        },
+        "recipe": {
+         "key": {
+          "H": {
+           "item": "arffornia:bushed_hub"
+          },
+          "T": {
+           "item": "arffornia:tarred_plank"
+          }
+         },
+         "pattern": [
+          "TTT",
+          "THT",
+          "TTT"
+         ],
+         "result": {
+          "id": "create:water_wheel",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    }
+   ],
+   "effort": null,
+   "power": {
+    "score": 8.79,
+    "depth": 8,
+    "reach": 2,
+    "tier": 0,
+    "needs": [],
+    "keystones": {
+     "create:water_wheel": [
+      "tutorial"
+     ]
+    }
+   },
+   "source": "tool",
+   "description": {
+    "en": "Free rotation from a river: the Create water wheel, built from tarred planks and a bushed hub.",
+    "fr": "La rotation gratuite d'une rivière : la roue à aubes de Create, faite de planches goudronnées et d'un moyeu à coussinet."
+   }
+  },
+  {
+   "key": "tutorial/first_automation",
+   "graph": "tutorial",
+   "stage": 1,
+   "title": {
+    "en": "First automation",
+    "fr": "Première automatisation"
+   },
+   "requires": [
+    "tutorial/water_power"
+   ],
+   "validation": {
+    "type": "deliver",
+    "items": [
+     {
+      "item": "arffornia:drive_core",
+      "count": 8
+     },
+     {
+      "item": "arffornia:osmium_lattice",
+      "count": 8
+     },
+     {
+      "item": "create:shaft",
+      "count": 1
+     }
+    ]
+   },
+   "unlocks": [
+    {
+     "item": "create:mechanical_press",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "create:crafting/kinetics/mechanical_press",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/tutorial/first_automation",
+        "title": {
+         "en": "First automation",
+         "fr": "Première automatisation"
+        },
+        "recipe": {
+         "key": {
+          "C": {
+           "item": "create:andesite_casing"
+          },
+          "G": {
+           "item": "arffornia:steel_gear"
+          },
+          "S": {
+           "item": "create:shaft"
+          }
+         },
+         "pattern": [
+          "S",
+          "C",
+          "G"
+         ],
+         "result": {
+          "id": "create:mechanical_press",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    },
+    {
+     "item": "create:mechanical_mixer",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "create:crafting/kinetics/mechanical_mixer",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/tutorial/first_automation",
+        "title": {
+         "en": "First automation",
+         "fr": "Première automatisation"
+        },
+        "recipe": {
+         "key": {
+          "C": {
+           "item": "create:andesite_casing"
+          },
+          "G": {
+           "item": "arffornia:steel_gear"
+          },
+          "W": {
+           "item": "create:whisk"
+          }
+         },
+         "pattern": [
+          "G",
+          "C",
+          "W"
+         ],
+         "result": {
+          "id": "create:mechanical_mixer",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    }
+   ],
+   "effort": null,
+   "power": {
+    "score": 10.66,
+    "depth": 8,
+    "reach": 77,
+    "tier": 0,
+    "needs": [],
+    "keystones": {
+     "create:mechanical_press": [
+      "machine",
+      "tutorial"
+     ],
+     "create:mechanical_mixer": [
+      "machine",
+      "tutorial"
+     ]
+    }
+   },
+   "source": "tool",
+   "description": {
+    "en": "Machines that work for you: Create's press and mixer on a basin.",
+    "fr": "Des machines qui travaillent à ta place : la presse et le mélangeur de Create sur un bassin."
+   }
+  },
+  {
+   "key": "tutorial/first_electricity",
+   "graph": "tutorial",
+   "stage": 1,
+   "title": {
+    "en": "First electricity",
+    "fr": "Première électricité"
+   },
+   "requires": [
+    "tutorial/first_automation"
+   ],
+   "validation": {
+    "type": "deliver",
+    "items": [
+     {
+      "item": "arffornia:osmium_lattice",
+      "count": 12
+     },
+     {
+      "item": "arffornia:charged_lens",
+      "count": 12
+     },
+     {
+      "item": "create:iron_sheet",
+      "count": 32
+     }
+    ]
+   },
+   "unlocks": [
+    {
+     "item": "mekanismgenerators:heat_generator",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "mekanismgenerators:generator/heat",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/tutorial/first_electricity",
+        "title": {
+         "en": "First electricity",
+         "fr": "Première électricité"
+        },
+        "recipe": {
+         "key": {
+          "F": {
+           "item": "minecraft:furnace"
+          },
+          "I": {
+           "tag": "c:ingots/iron"
+          },
+          "O": {
+           "tag": "c:ingots/osmium"
+          },
+          "T": {
+           "item": "arffornia:thermopile"
+          },
+          "W": {
+           "tag": "minecraft:planks"
+          }
+         },
+         "pattern": [
+          "III",
+          "WOW",
+          "TFT"
+         ],
+         "result": {
+          "id": "mekanismgenerators:heat_generator",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    }
+   ],
+   "effort": null,
+   "power": {
+    "score": 8.5,
+    "depth": 8,
+    "reach": 1,
+    "tier": 0,
+    "needs": [],
+    "keystones": {
+     "mekanismgenerators:heat_generator": [
+      "tutorial"
+     ]
+    }
+   },
+   "source": "tool",
+   "description": {
+    "en": "Energy in FE from heat: the Mekanism heat generator powers the next machines.",
+    "fr": "De l'énergie électrique à partir de chaleur : le générateur thermique de Mekanism alimente les machines suivantes."
+   }
+  },
+  {
+   "key": "tutorial/ore_doubling",
+   "graph": "tutorial",
+   "stage": 1,
+   "title": {
+    "en": "Ore doubling",
+    "fr": "Doubler ses minerais"
+   },
+   "requires": [
+    "tutorial/first_electricity"
+   ],
+   "validation": {
+    "type": "deliver",
+    "items": [
+     {
+      "item": "arffornia:drive_core",
+      "count": 16
+     },
+     {
+      "item": "arffornia:osmium_lattice",
+      "count": 16
+     },
+     {
+      "item": "mekanism:ingot_osmium",
+      "count": 64
+     }
+    ]
+   },
+   "unlocks": [
+    {
+     "item": "mekanism:metallurgic_infuser",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "mekanism:metallurgic_infuser",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/tutorial/ore_doubling",
+        "title": {
+         "en": "Ore doubling",
+         "fr": "Doubler ses minerais"
+        },
+        "recipe": {
+         "key": {
+          "#": {
+           "item": "minecraft:furnace"
+          },
+          "I": {
+           "tag": "c:ingots/iron"
+          },
+          "O": {
+           "tag": "c:ingots/osmium"
+          },
+          "R": {
+           "tag": "c:dusts/redstone"
+          }
+         },
+         "pattern": [
+          "I#I",
+          "ROR",
+          "I#I"
+         ],
+         "result": {
+          "id": "mekanism:metallurgic_infuser",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    },
+    {
+     "item": "mekanism:steel_casing",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "mekanism:steel_casing",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/tutorial/ore_doubling",
+        "title": {
+         "en": "Ore doubling",
+         "fr": "Doubler ses minerais"
+        },
+        "recipe": {
+         "key": {
+          "G": {
+           "tag": "c:glass_blocks/cheap"
+          },
+          "O": {
+           "tag": "c:ingots/osmium"
+          },
+          "S": {
+           "tag": "c:ingots/steel"
+          }
+         },
+         "pattern": [
+          "SGS",
+          "GOG",
+          "SGS"
+         ],
+         "result": {
+          "id": "mekanism:steel_casing",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    },
+    {
+     "item": "mekanism:enrichment_chamber",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "mekanism:enrichment_chamber",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/tutorial/ore_doubling",
+        "title": {
+         "en": "Ore doubling",
+         "fr": "Doubler ses minerais"
+        },
+        "recipe": {
+         "key": {
+          "A": {
+           "tag": "mekanism:alloys/basic"
+          },
+          "C": {
+           "tag": "c:circuits/basic"
+          },
+          "J": {
+           "item": "arffornia:crusher_jaw"
+          },
+          "X": {
+           "item": "mekanism:steel_casing"
+          }
+         },
+         "pattern": [
+          "ACA",
+          "JXJ",
+          "ACA"
+         ],
+         "result": {
+          "id": "mekanism:enrichment_chamber",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    }
+   ],
+   "effort": null,
+   "power": {
+    "score": 13.29,
+    "depth": 9,
+    "reach": 2114,
+    "tier": 0,
+    "needs": [],
+    "keystones": {
+     "mekanism:metallurgic_infuser": [
+      "machine",
+      "tutorial"
+     ],
+     "mekanism:steel_casing": [
+      "builds:mekanism_lasers",
+      "builds:mekanism_turrets",
+      "builds:mekanismgenerators",
+      "shared:28",
+      "tutorial"
+     ],
+     "mekanism:enrichment_chamber": [
+      "machine",
+      "shared:3",
+      "tutorial"
+     ]
+    }
+   },
+   "source": "tool",
+   "description": {
+    "en": "Two ingots per ore: the Mekanism enrichment chamber.",
+    "fr": "Deux lingots par minerai : la chambre d'enrichissement de Mekanism."
+   }
+  },
+  {
+   "key": "tutorial/first_storage",
+   "graph": "tutorial",
+   "stage": 1,
+   "title": {
+    "en": "First storage network",
+    "fr": "Premier stockage en réseau"
+   },
+   "requires": [
+    "tutorial/ore_doubling"
+   ],
+   "validation": {
+    "type": "deliver",
+    "items": [
+     {
+      "item": "arffornia:osmium_lattice",
+      "count": 16
+     },
+     {
+      "item": "arffornia:charged_lens",
+      "count": 16
+     },
+     {
+      "item": "mekanism:dust_osmium",
+      "count": 64
+     }
+    ]
+   },
+   "unlocks": [
+    {
+     "item": "ae2:charger",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "ae2:network/blocks/crystal_processing_charger",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/tutorial/first_storage",
+        "title": {
+         "en": "First storage network",
+         "fr": "Premier stockage en réseau"
+        },
+        "recipe": {
+         "key": {
+          "a": {
+           "tag": "c:ingots/iron"
+          },
+          "b": {
+           "tag": "c:ingots/copper"
+          }
+         },
+         "pattern": [
+          "aba",
+          "a  ",
+          "aba"
+         ],
+         "result": {
+          "id": "ae2:charger",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    },
+    {
+     "item": "ae2:inscriber",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "ae2:network/blocks/inscribers",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/tutorial/first_storage",
+        "title": {
+         "en": "First storage network",
+         "fr": "Premier stockage en réseau"
+        },
+        "recipe": {
+         "key": {
+          "a": {
+           "tag": "c:ingots/iron"
+          },
+          "b": {
+           "item": "minecraft:piston"
+          },
+          "c": {
+           "tag": "c:ingots/copper"
+          }
+         },
+         "pattern": [
+          "aba",
+          "c a",
+          "aba"
+         ],
+         "result": {
+          "id": "ae2:inscriber",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    },
+    {
+     "item": "ae2:annihilation_core",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "ae2:materials/annihilationcore",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/tutorial/first_storage",
+        "title": {
+         "en": "First storage network",
+         "fr": "Premier stockage en réseau"
+        },
+        "recipe": {
+         "key": {
+          "a": {
+           "tag": "ae2:all_nether_quartz"
+          },
+          "b": {
+           "tag": "c:dusts/fluix"
+          },
+          "c": {
+           "item": "ae2:logic_processor"
+          }
+         },
+         "pattern": [
+          "abc"
+         ],
+         "result": {
+          "id": "ae2:annihilation_core",
+          "count": 2
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    },
+    {
+     "item": "ae2:cell_component_1k",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "ae2:network/cells/item_storage_components_cell_1k_part",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/tutorial/first_storage",
+        "title": {
+         "en": "First storage network",
+         "fr": "Premier stockage en réseau"
+        },
+        "recipe": {
+         "key": {
+          "a": {
+           "tag": "c:dusts/redstone"
+          },
+          "b": {
+           "tag": "ae2:all_certus_quartz"
+          },
+          "c": {
+           "item": "ae2:logic_processor"
+          }
+         },
+         "pattern": [
+          "aba",
+          "bcb",
+          "aba"
+         ],
+         "result": {
+          "id": "ae2:cell_component_1k",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    },
+    {
+     "item": "ae2:fluix_glass_cable",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "ae2:network/cables/glass_fluix",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/tutorial/first_storage",
+        "title": {
+         "en": "First storage network",
+         "fr": "Premier stockage en réseau"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "ae2:fluix_glass_cable",
+          "count": 4
+         },
+         "ingredients": [
+          {
+           "item": "ae2:quartz_fiber"
+          },
+          {
+           "tag": "ae2:all_fluix"
+          },
+          {
+           "tag": "ae2:all_fluix"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      },
+      {
+       "id": "ae2:network/cables/glass_fluix_clean",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/tutorial/first_storage",
+        "title": {
+         "en": "First storage network",
+         "fr": "Premier stockage en réseau"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "ae2:fluix_glass_cable",
+          "count": 1
+         },
+         "ingredients": [
+          {
+           "base": {
+            "tag": "ae2:glass_cable"
+           },
+           "subtracted": {
+            "item": "ae2:fluix_glass_cable"
+           },
+           "type": "neoforge:difference"
+          },
+          {
+           "tag": "ae2:can_remove_color"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    },
+    {
+     "item": "ae2:formation_core",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "ae2:materials/formationcore",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/tutorial/first_storage",
+        "title": {
+         "en": "First storage network",
+         "fr": "Premier stockage en réseau"
+        },
+        "recipe": {
+         "key": {
+          "a": {
+           "tag": "ae2:all_certus_quartz"
+          },
+          "b": {
+           "tag": "c:dusts/fluix"
+          },
+          "c": {
+           "item": "ae2:logic_processor"
+          }
+         },
+         "pattern": [
+          "abc"
+         ],
+         "result": {
+          "id": "ae2:formation_core",
+          "count": 2
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    },
+    {
+     "item": "ae2:drive",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "ae2:network/blocks/storage_drive",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/tutorial/first_storage",
+        "title": {
+         "en": "First storage network",
+         "fr": "Premier stockage en réseau"
+        },
+        "recipe": {
+         "key": {
+          "a": {
+           "tag": "c:ingots/iron"
+          },
+          "b": {
+           "item": "ae2:engineering_processor"
+          },
+          "c": {
+           "item": "ae2:fluix_glass_cable"
+          },
+          "d": {
+           "item": "arffornia:crystal_detector"
+          }
+         },
+         "pattern": [
+          "aba",
+          "cdc",
+          "aba"
+         ],
+         "result": {
+          "id": "ae2:drive",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    },
+    {
+     "item": "ae2:item_storage_cell_1k",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "ae2:network/cells/item_storage_cell_1k",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/tutorial/first_storage",
+        "title": {
+         "en": "First storage network",
+         "fr": "Premier stockage en réseau"
+        },
+        "recipe": {
+         "key": {
+          "a": {
+           "item": "ae2:quartz_glass"
+          },
+          "b": {
+           "tag": "c:dusts/redstone"
+          },
+          "c": {
+           "item": "ae2:cell_component_1k"
+          },
+          "d": {
+           "tag": "c:ingots/iron"
+          },
+          "e": {
+           "tag": "c:ingots/copper"
+          }
+         },
+         "pattern": [
+          "aba",
+          "bcb",
+          "ded"
+         ],
+         "result": {
+          "id": "ae2:item_storage_cell_1k",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      },
+      {
+       "id": "ae2:network/cells/item_storage_cell_1k_storage",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/tutorial/first_storage",
+        "title": {
+         "en": "First storage network",
+         "fr": "Premier stockage en réseau"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "ae2:item_storage_cell_1k",
+          "count": 1
+         },
+         "ingredients": [
+          {
+           "item": "ae2:item_cell_housing"
+          },
+          {
+           "item": "ae2:cell_component_1k"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    },
+    {
+     "item": "ae2:terminal",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "ae2:network/parts/terminals",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/tutorial/first_storage",
+        "title": {
+         "en": "First storage network",
+         "fr": "Premier stockage en réseau"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "ae2:terminal",
+          "count": 1
+         },
+         "ingredients": [
+          {
+           "item": "ae2:formation_core"
+          },
+          {
+           "tag": "ae2:illuminated_panel"
+          },
+          {
+           "item": "ae2:logic_processor"
+          },
+          {
+           "item": "ae2:annihilation_core"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    }
+   ],
+   "effort": null,
+   "power": {
+    "score": 12.49,
+    "depth": 9,
+    "reach": 1762,
+    "tier": 0,
+    "needs": [],
+    "keystones": {
+     "ae2:charger": [
+      "machine",
+      "tutorial"
+     ],
+     "ae2:inscriber": [
+      "machine",
+      "tutorial"
+     ],
+     "ae2:annihilation_core": [
+      "shared:3",
+      "tutorial"
+     ],
+     "ae2:cell_component_1k": [
+      "builds:extendedae",
+      "ladder_base",
+      "tutorial"
+     ],
+     "ae2:fluix_glass_cable": [
+      "shared:9",
+      "tutorial"
+     ],
+     "ae2:formation_core": [
+      "shared:3",
+      "tutorial"
+     ],
+     "ae2:drive": [
+      "tutorial"
+     ],
+     "ae2:item_storage_cell_1k": [
+      "ladder_base",
+      "tutorial"
+     ],
+     "ae2:terminal": [
+      "tutorial"
+     ]
+    }
+   },
+   "source": "tool",
+   "description": {
+    "en": "Items stored as data: an AE2 drive, a 1k cell and a terminal.",
+    "fr": "Les objets rangés comme des données : un lecteur AE2, une cellule 1k et un terminal."
+   }
+  },
+  {
+   "key": "tutorial/first_farm",
+   "graph": "tutorial",
+   "stage": 1,
+   "title": {
+    "en": "Green thumb",
+    "fr": "La main verte"
+   },
+   "requires": [
+    "tutorial/first_storage"
+   ],
+   "validation": {
+    "type": "deliver",
+    "items": [
+     {
+      "item": "arffornia:charged_lens",
+      "count": 16
+     },
+     {
+      "item": "arffornia:drive_core",
+      "count": 16
+     },
+     {
+      "item": "mysticalagriculture:inferium_essence",
+      "count": 32
+     }
+    ]
+   },
+   "unlocks": [
+    {
+     "item": "mysticalagriculture:infusion_altar",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "mysticalagriculture:infusion_altar",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/tutorial/first_farm",
+        "title": {
+         "en": "Green thumb",
+         "fr": "La main verte"
+        },
+        "recipe": {
+         "key": {
+          "S": {
+           "item": "minecraft:stone"
+          },
+          "C": {
+           "item": "minecraft:red_wool"
+          },
+          "G": {
+           "tag": "c:ingots/gold"
+          }
+         },
+         "pattern": [
+          "GCG",
+          " S ",
+          "SSS"
+         ],
+         "result": {
+          "id": "mysticalagriculture:infusion_altar",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    }
+   ],
+   "effort": null,
+   "power": {
+    "score": 8.1,
+    "depth": 3,
+    "reach": 1168,
+    "tier": 0,
+    "needs": [],
+    "keystones": {
+     "mysticalagriculture:infusion_altar": [
+      "machine",
+      "tutorial"
+     ]
+    }
+   },
+   "source": "tool",
+   "description": {
+    "en": "Growing resources: the Mystical Agriculture infusion altar makes the first seeds.",
+    "fr": "Faire pousser ses ressources : l'autel d'infusion de Mystical Agriculture fabrique les premières graines."
+   }
+  },
+  {
+   "key": "ars_nouveau/imbuement_chamber",
+   "graph": "ars_nouveau",
+   "stage": 2,
+   "title": {
+    "en": "You're a Wizard Now",
+    "fr": "T'es un sorcier, maintenant"
+   },
+   "requires": [
+    "tutorial/first_automation"
+   ],
+   "validation": {
+    "type": "deliver",
+    "items": [
+     {
+      "item": "arffornia:polymer_plate",
+      "count": 7
+     },
+     {
+      "item": "arffornia:energy_lattice",
+      "count": 1
+     },
+     {
+      "item": "ars_nouveau:source_berry_pie",
+      "count": 5
+     }
+    ]
+   },
+   "unlocks": [
+    {
+     "item": "ars_nouveau:imbuement_chamber",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "ars_nouveau:imbuement_chamber",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ars_nouveau/imbuement_chamber",
+        "title": {
+         "en": "You're a Wizard Now",
+         "fr": "T'es un sorcier, maintenant"
+        },
+        "recipe": {
+         "key": {
+          "x": {
+           "item": "ars_nouveau:archwood_planks"
+          },
+          "y": {
+           "tag": "c:ingots/gold"
+          }
+         },
+         "pattern": [
+          "xyx",
+          "x x",
+          "xyx"
+         ],
+         "result": {
+          "id": "ars_nouveau:imbuement_chamber",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    },
+    {
+     "item": "ars_nouveau:scribes_table",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "ars_nouveau:scribes_table",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ars_nouveau/imbuement_chamber",
+        "title": {
+         "en": "You're a Wizard Now",
+         "fr": "T'es un sorcier, maintenant"
+        },
+        "recipe": {
+         "key": {
+          "x": {
+           "item": "ars_nouveau:archwood_slab"
+          },
+          "y": {
+           "tag": "c:nuggets/gold"
+          },
+          "z": {
+           "tag": "c:logs/archwood"
+          }
+         },
+         "pattern": [
+          "xxx",
+          "y y",
+          "z z"
+         ],
+         "result": {
+          "id": "ars_nouveau:scribes_table",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    },
+    {
+     "item": "ars_nouveau:magebloom_fiber",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "ars_nouveau:magebloom_block_to_magebloom",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ars_nouveau/imbuement_chamber",
+        "title": {
+         "en": "You're a Wizard Now",
+         "fr": "T'es un sorcier, maintenant"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "ars_nouveau:magebloom_fiber",
+          "count": 4
+         },
+         "ingredients": [
+          {
+           "item": "ars_nouveau:magebloom_block"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      },
+      {
+       "id": "ars_nouveau:magebloom_fiber",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ars_nouveau/imbuement_chamber",
+        "title": {
+         "en": "You're a Wizard Now",
+         "fr": "T'es un sorcier, maintenant"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "ars_nouveau:magebloom_fiber",
+          "count": 4
+         },
+         "ingredients": [
+          {
+           "item": "ars_nouveau:magebloom"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    },
+    {
+     "item": "ars_nouveau:spell_prism",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "ars_nouveau:spell_prism",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ars_nouveau/imbuement_chamber",
+        "title": {
+         "en": "You're a Wizard Now",
+         "fr": "T'es un sorcier, maintenant"
+        },
+        "recipe": {
+         "key": {
+          "g": {
+           "tag": "c:ingots/gold"
+          },
+          "n": {
+           "tag": "c:storage_blocks/quartz"
+          },
+          "x": {
+           "item": "ars_nouveau:archwood_planks"
+          }
+         },
+         "pattern": [
+          "gxg",
+          "xnx",
+          "gxg"
+         ],
+         "result": {
+          "id": "ars_nouveau:spell_prism",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    }
+   ],
+   "effort": null,
+   "power": {
+    "score": 7.26,
+    "depth": 3,
+    "reach": 593,
+    "tier": 0,
+    "needs": [],
+    "keystones": {
+     "ars_nouveau:imbuement_chamber": [
+      "machine"
+     ],
+     "ars_nouveau:scribes_table": [
+      "machine"
+     ],
+     "ars_nouveau:magebloom_fiber": [
+      "shared:4"
+     ],
+     "ars_nouveau:spell_prism": [
+      "builds:ars_elemental"
+     ]
+    }
+   },
+   "source": "tool",
+   "description": {
+    "en": "Imbuement chamber, scribe's table and spell prism: your magic begins.",
+    "fr": "Chambre d'imprégnation, table de scribe et prisme des sorts : la magie commence."
+   }
+  },
+  {
+   "key": "ars_nouveau/sourceberry_sack",
+   "graph": "ars_nouveau",
+   "stage": 2,
+   "title": {
+    "en": "Sourceberry Sack",
+    "fr": "Sac de baies de Source"
+   },
+   "requires": [
+    "ars_nouveau/imbuement_chamber"
+   ],
+   "validation": {
+    "type": "deliver",
+    "items": [
+     {
+      "item": "arffornia:energy_lattice",
+      "count": 1
+     },
+     {
+      "item": "arffornia:machine_core_pack",
+      "count": 1
+     },
+     {
+      "item": "ars_nouveau:source_berry_roll",
+      "count": 5
+     }
+    ]
+   },
+   "unlocks": [
+    {
+     "item": "ars_nouveau:sourceberry_sack",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "ars_nouveau:sourceberry_sack",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ars_nouveau/sourceberry_sack",
+        "title": {
+         "en": "Sourceberry Sack",
+         "fr": "Sac de baies de Source"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "ars_nouveau:sourceberry_sack",
+          "count": 1
+         },
+         "ingredients": [
+          {
+           "item": "ars_nouveau:sourceberry_bush"
+          },
+          {
+           "item": "ars_nouveau:sourceberry_bush"
+          },
+          {
+           "item": "ars_nouveau:sourceberry_bush"
+          },
+          {
+           "item": "ars_nouveau:sourceberry_bush"
+          },
+          {
+           "item": "ars_nouveau:sourceberry_bush"
+          },
+          {
+           "item": "ars_nouveau:sourceberry_bush"
+          },
+          {
+           "item": "ars_nouveau:sourceberry_bush"
+          },
+          {
+           "item": "ars_nouveau:sourceberry_bush"
+          },
+          {
+           "item": "ars_nouveau:sourceberry_bush"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    }
+   ],
+   "effort": null,
+   "power": {
+    "score": 2.5,
+    "depth": 2,
+    "reach": 1,
+    "tier": 0,
+    "needs": [],
+    "keystones": {
+     "ars_nouveau:sourceberry_sack": [
+      "builds:arsdelight"
+     ]
+    }
+   },
+   "source": "tool"
+  },
+  {
+   "key": "create/crushing_wheel",
+   "graph": "create",
+   "stage": 2,
+   "title": {
+    "en": "Crush It, Polish It",
+    "fr": "Broyer et faire briller"
+   },
+   "requires": [
+    "tutorial/first_automation"
+   ],
+   "validation": {
+    "type": "deliver",
+    "items": [
+     {
+      "item": "arffornia:energy_lattice",
+      "count": 1
+     },
+     {
+      "item": "arffornia:machine_core_pack",
+      "count": 1
+     },
+     {
+      "item": "create:andesite_alloy",
+      "count": 20
+     }
+    ]
+   },
+   "unlocks": [
+    {
+     "item": "create:crushing_wheel",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "create:mechanical_crafting/crushing_wheel",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/create/crushing_wheel",
+        "title": {
+         "en": "Crush It, Polish It",
+         "fr": "Broyer et faire briller"
+        },
+        "recipe": {
+         "type": "minecraft:crafting_shaped",
+         "category": "misc",
+         "key": {
+          "A": {
+           "item": "create:andesite_alloy"
+          },
+          "P": {
+           "tag": "minecraft:planks"
+          },
+          "S": {
+           "tag": "c:stones"
+          }
+         },
+         "pattern": [
+          "AAA",
+          "PSP",
+          "AAA"
+         ],
+         "result": {
+          "id": "create:crushing_wheel",
+          "count": 1
+         }
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    },
+    {
+     "item": "create:sand_paper",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "create:crafting/materials/sand_paper",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/create/crushing_wheel",
+        "title": {
+         "en": "Crush It, Polish It",
+         "fr": "Broyer et faire briller"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "create:sand_paper",
+          "count": 1
+         },
+         "ingredients": [
+          {
+           "item": "minecraft:paper"
+          },
+          {
+           "tag": "c:sands/colorless"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    },
+    {
+     "item": "create:item_drain",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "create:crafting/kinetics/item_drain",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/create/crushing_wheel",
+        "title": {
+         "en": "Crush It, Polish It",
+         "fr": "Broyer et faire briller"
+        },
+        "recipe": {
+         "key": {
+          "P": {
+           "item": "minecraft:iron_bars"
+          },
+          "S": {
+           "item": "create:copper_casing"
+          }
+         },
+         "pattern": [
+          "P",
+          "S"
+         ],
+         "result": {
+          "id": "create:item_drain",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    },
+    {
+     "item": "create:millstone",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "create:crafting/kinetics/millstone",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/create/crushing_wheel",
+        "title": {
+         "en": "Crush It, Polish It",
+         "fr": "Broyer et faire briller"
+        },
+        "recipe": {
+         "key": {
+          "C": {
+           "item": "create:cogwheel"
+          },
+          "I": {
+           "tag": "c:stones"
+          },
+          "S": {
+           "item": "create:andesite_casing"
+          }
+         },
+         "pattern": [
+          "C",
+          "S",
+          "I"
+         ],
+         "result": {
+          "id": "create:millstone",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    }
+   ],
+   "effort": null,
+   "power": {
+    "score": 7.51,
+    "depth": 4,
+    "reach": 2134,
+    "tier": 0,
+    "needs": [],
+    "keystones": {
+     "create:crushing_wheel": [
+      "machine"
+     ],
+     "create:sand_paper": [
+      "machine"
+     ],
+     "create:item_drain": [
+      "machine",
+      "builds:create_dragons_plus"
+     ],
+     "create:millstone": [
+      "machine"
+     ]
+    }
+   },
+   "source": "tool",
+   "description": {
+    "en": "Crushing wheel, spout, sand paper and transmitter: crush ores and fill items.",
+    "fr": "Roue de concassage, bec verseur, papier de verre et transmetteur : broie et remplis."
+   }
+  },
+  {
+   "key": "farmersdelight/cutting_board",
+   "graph": "farmersdelight",
+   "stage": 2,
+   "title": {
+    "en": "Let Him Cook",
+    "fr": "Laissez-le cuisiner"
+   },
+   "requires": [],
+   "validation": {
+    "type": "deliver",
+    "items": [
+     {
+      "item": "arffornia:growth_matrix",
+      "count": 2
+     },
+     {
+      "item": "arffornia:polymer_plate",
+      "count": 7
+     },
+     {
+      "item": "farmersdelight:milk_bottle",
+      "count": 20
+     }
+    ]
+   },
+   "unlocks": [
+    {
+     "item": "farmersdelight:cutting_board",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "farmersdelight:cutting_board",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/farmersdelight/cutting_board",
+        "title": {
+         "en": "Let Him Cook",
+         "fr": "Laissez-le cuisiner"
+        },
+        "recipe": {
+         "key": {
+          "#": {
+           "tag": "minecraft:planks"
+          },
+          "/": {
+           "item": "minecraft:stick"
+          }
+         },
+         "pattern": [
+          "/##",
+          "/##"
+         ],
+         "result": {
+          "id": "farmersdelight:cutting_board",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    },
+    {
+     "item": "farmersdelight:cooking_pot",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "farmersdelight:cooking_pot",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/farmersdelight/cutting_board",
+        "title": {
+         "en": "Let Him Cook",
+         "fr": "Laissez-le cuisiner"
+        },
+        "recipe": {
+         "key": {
+          "S": {
+           "item": "minecraft:wooden_shovel"
+          },
+          "W": {
+           "item": "minecraft:water_bucket"
+          },
+          "b": {
+           "item": "minecraft:brick"
+          },
+          "i": {
+           "tag": "c:ingots/iron"
+          }
+         },
+         "pattern": [
+          "bSb",
+          "iWi",
+          "iii"
+         ],
+         "result": {
+          "id": "farmersdelight:cooking_pot",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    },
+    {
+     "item": "farmersdelight:pie_crust",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "farmersdelight:pie_crust",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/farmersdelight/cutting_board",
+        "title": {
+         "en": "Let Him Cook",
+         "fr": "Laissez-le cuisiner"
+        },
+        "recipe": {
+         "key": {
+          "M": {
+           "tag": "c:foods/milk"
+          },
+          "w": {
+           "item": "minecraft:wheat"
+          }
+         },
+         "pattern": [
+          "wMw",
+          " w "
+         ],
+         "result": {
+          "id": "farmersdelight:pie_crust",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    }
+   ],
+   "effort": null,
+   "power": {
+    "score": 6.66,
+    "depth": 4,
+    "reach": 154,
+    "tier": 0,
+    "needs": [],
+    "keystones": {
+     "farmersdelight:cutting_board": [
+      "machine"
+     ],
+     "farmersdelight:cooking_pot": [
+      "machine"
+     ],
+     "farmersdelight:pie_crust": [
+      "builds:arsdelight",
+      "shared:3"
+     ]
+    }
+   },
+   "source": "tool",
+   "description": {
+    "en": "Cutting board, cooking pot and pie crust: real cooking begins.",
+    "fr": "Planche à découper, marmite et fond de tarte : la vraie cuisine commence."
+   }
+  },
+  {
+   "key": "mysticalagriculture/awakening_altar",
+   "graph": "mysticalagriculture",
+   "stage": 2,
+   "title": {
+    "en": "Wake Up, Neo",
+    "fr": "Réveille-toi, Neo"
+   },
+   "requires": [
+    "tutorial/first_automation"
+   ],
+   "validation": {
+    "type": "deliver",
+    "items": [
+     {
+      "item": "arffornia:polymer_plate",
+      "count": 7
+     },
+     {
+      "item": "arffornia:energy_lattice",
+      "count": 1
+     },
+     {
+      "item": "mysticalagriculture:upgrade_base",
+      "count": 5
+     }
+    ]
+   },
+   "unlocks": [
+    {
+     "item": "mysticalagriculture:awakening_altar",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "mysticalagriculture:awakening_altar",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/mysticalagriculture/awakening_altar",
+        "title": {
+         "en": "Wake Up, Neo",
+         "fr": "Réveille-toi, Neo"
+        },
+        "recipe": {
+         "key": {
+          "S": {
+           "item": "mysticalagriculture:soulstone"
+          },
+          "C": {
+           "item": "minecraft:orange_wool"
+          },
+          "G": {
+           "tag": "c:ingots/gold"
+          }
+         },
+         "pattern": [
+          "GCG",
+          " S ",
+          "SSS"
+         ],
+         "result": {
+          "id": "mysticalagriculture:awakening_altar",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    }
+   ],
+   "effort": null,
+   "power": {
+    "score": 6.35,
+    "depth": 4,
+    "reach": 25,
+    "tier": 0,
+    "needs": [],
+    "keystones": {
+     "mysticalagriculture:awakening_altar": [
+      "machine"
+     ]
+    }
+   },
+   "source": "tool",
+   "description": {
+    "en": "Awakening altar for awakened supremium; machine frame for Mystical Agriculture machines.",
+    "fr": "L'autel d'éveil crée le supremium éveillé ; le châssis sert à fabriquer tes machines."
+   }
+  },
+  {
+   "key": "ars_nouveau/magebloom_block",
+   "graph": "ars_nouveau",
+   "stage": 2,
+   "title": {
+    "en": "Flower Power",
+    "fr": "Le pouvoir des fleurs"
+   },
+   "requires": [
+    "ars_nouveau/sourceberry_sack"
+   ],
+   "validation": {
+    "type": "deliver",
+    "items": [
+     {
+      "item": "arffornia:machine_core_pack",
+      "count": 1
+     },
+     {
+      "item": "arffornia:growth_matrix",
+      "count": 2
+     },
+     {
+      "item": "ars_nouveau:source_berry_roll",
+      "count": 5
+     }
+    ]
+   },
+   "unlocks": [
+    {
+     "item": "ars_nouveau:magebloom_block",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "ars_nouveau:magebloom_block",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ars_nouveau/magebloom_block",
+        "title": {
+         "en": "Flower Power",
+         "fr": "Le pouvoir des fleurs"
+        },
+        "recipe": {
+         "key": {
+          "x": {
+           "item": "ars_nouveau:magebloom_fiber"
+          }
+         },
+         "pattern": [
+          "xx ",
+          "xx "
+         ],
+         "result": {
+          "id": "ars_nouveau:magebloom_block",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    }
+   ],
+   "effort": null,
+   "power": {
+    "score": 3.16,
+    "depth": 2,
+    "reach": 4,
+    "tier": 0,
+    "needs": [
+     "ars_nouveau:magebloom_fiber"
+    ],
+    "keystones": {
+     "ars_nouveau:magebloom_block": [
+      "shared:4"
+     ]
+    }
+   },
+   "source": "tool",
+   "description": {
+    "en": "The magebloom block, woven from magebloom fiber.",
+    "fr": "Le bloc de magefleur, tissé avec la fibre de magefleur."
+   }
+  },
+  {
+   "key": "ars_nouveau/sourcestone",
+   "graph": "ars_nouveau",
+   "stage": 3,
+   "title": {
+    "en": "Set in Sourcestone",
+    "fr": "Gravé dans la pierre"
+   },
+   "requires": [
+    "ars_nouveau/imbuement_chamber",
+    "tutorial/first_farm"
+   ],
+   "validation": {
+    "type": "deliver",
+    "items": [
+     {
+      "item": "arffornia:power_pack",
+      "count": 2
+     },
+     {
+      "item": "arffornia:mob_matrix",
+      "count": 9
+     },
+     {
+      "item": "ars_nouveau:source_gem",
+      "count": 70
+     }
+    ]
+   },
+   "unlocks": [
+    {
+     "item": "ars_nouveau:sourcestone",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "ars_nouveau:gilded_sourcestone_alternating_to_sourcestone",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ars_nouveau/sourcestone",
+        "title": {
+         "en": "Set in Sourcestone",
+         "fr": "Gravé dans la pierre"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "ars_nouveau:sourcestone",
+          "count": 1
+         },
+         "ingredients": [
+          {
+           "item": "ars_nouveau:gilded_sourcestone_alternating"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      },
+      {
+       "id": "ars_nouveau:gilded_sourcestone_basketweave_to_sourcestone",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ars_nouveau/sourcestone",
+        "title": {
+         "en": "Set in Sourcestone",
+         "fr": "Gravé dans la pierre"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "ars_nouveau:sourcestone",
+          "count": 1
+         },
+         "ingredients": [
+          {
+           "item": "ars_nouveau:gilded_sourcestone_basketweave"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      },
+      {
+       "id": "ars_nouveau:gilded_sourcestone_large_bricks_to_sourcestone",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ars_nouveau/sourcestone",
+        "title": {
+         "en": "Set in Sourcestone",
+         "fr": "Gravé dans la pierre"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "ars_nouveau:sourcestone",
+          "count": 1
+         },
+         "ingredients": [
+          {
+           "item": "ars_nouveau:gilded_sourcestone_large_bricks"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      },
+      {
+       "id": "ars_nouveau:gilded_sourcestone_mosaic_to_sourcestone",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ars_nouveau/sourcestone",
+        "title": {
+         "en": "Set in Sourcestone",
+         "fr": "Gravé dans la pierre"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "ars_nouveau:sourcestone",
+          "count": 1
+         },
+         "ingredients": [
+          {
+           "item": "ars_nouveau:gilded_sourcestone_mosaic"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      },
+      {
+       "id": "ars_nouveau:gilded_sourcestone_small_bricks_to_sourcestone",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ars_nouveau/sourcestone",
+        "title": {
+         "en": "Set in Sourcestone",
+         "fr": "Gravé dans la pierre"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "ars_nouveau:sourcestone",
+          "count": 1
+         },
+         "ingredients": [
+          {
+           "item": "ars_nouveau:gilded_sourcestone_small_bricks"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      },
+      {
+       "id": "ars_nouveau:smooth_gilded_sourcestone_alternating_to_sourcestone",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ars_nouveau/sourcestone",
+        "title": {
+         "en": "Set in Sourcestone",
+         "fr": "Gravé dans la pierre"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "ars_nouveau:sourcestone",
+          "count": 1
+         },
+         "ingredients": [
+          {
+           "item": "ars_nouveau:smooth_gilded_sourcestone_alternating"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      },
+      {
+       "id": "ars_nouveau:smooth_gilded_sourcestone_basketweave_to_sourcestone",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ars_nouveau/sourcestone",
+        "title": {
+         "en": "Set in Sourcestone",
+         "fr": "Gravé dans la pierre"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "ars_nouveau:sourcestone",
+          "count": 1
+         },
+         "ingredients": [
+          {
+           "item": "ars_nouveau:smooth_gilded_sourcestone_basketweave"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      },
+      {
+       "id": "ars_nouveau:smooth_gilded_sourcestone_large_bricks_to_sourcestone",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ars_nouveau/sourcestone",
+        "title": {
+         "en": "Set in Sourcestone",
+         "fr": "Gravé dans la pierre"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "ars_nouveau:sourcestone",
+          "count": 1
+         },
+         "ingredients": [
+          {
+           "item": "ars_nouveau:smooth_gilded_sourcestone_large_bricks"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      },
+      {
+       "id": "ars_nouveau:smooth_gilded_sourcestone_mosaic_to_sourcestone",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ars_nouveau/sourcestone",
+        "title": {
+         "en": "Set in Sourcestone",
+         "fr": "Gravé dans la pierre"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "ars_nouveau:sourcestone",
+          "count": 1
+         },
+         "ingredients": [
+          {
+           "item": "ars_nouveau:smooth_gilded_sourcestone_mosaic"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      },
+      {
+       "id": "ars_nouveau:smooth_gilded_sourcestone_small_bricks_to_sourcestone",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ars_nouveau/sourcestone",
+        "title": {
+         "en": "Set in Sourcestone",
+         "fr": "Gravé dans la pierre"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "ars_nouveau:sourcestone",
+          "count": 1
+         },
+         "ingredients": [
+          {
+           "item": "ars_nouveau:smooth_gilded_sourcestone_small_bricks"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      },
+      {
+       "id": "ars_nouveau:smooth_sourcestone_alternating_to_sourcestone",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ars_nouveau/sourcestone",
+        "title": {
+         "en": "Set in Sourcestone",
+         "fr": "Gravé dans la pierre"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "ars_nouveau:sourcestone",
+          "count": 1
+         },
+         "ingredients": [
+          {
+           "item": "ars_nouveau:smooth_sourcestone_alternating"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      },
+      {
+       "id": "ars_nouveau:smooth_sourcestone_basketweave_to_sourcestone",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ars_nouveau/sourcestone",
+        "title": {
+         "en": "Set in Sourcestone",
+         "fr": "Gravé dans la pierre"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "ars_nouveau:sourcestone",
+          "count": 1
+         },
+         "ingredients": [
+          {
+           "item": "ars_nouveau:smooth_sourcestone_basketweave"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      },
+      {
+       "id": "ars_nouveau:smooth_sourcestone_large_bricks_to_sourcestone",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ars_nouveau/sourcestone",
+        "title": {
+         "en": "Set in Sourcestone",
+         "fr": "Gravé dans la pierre"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "ars_nouveau:sourcestone",
+          "count": 1
+         },
+         "ingredients": [
+          {
+           "item": "ars_nouveau:smooth_sourcestone_large_bricks"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      },
+      {
+       "id": "ars_nouveau:smooth_sourcestone_mosaic_to_sourcestone",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ars_nouveau/sourcestone",
+        "title": {
+         "en": "Set in Sourcestone",
+         "fr": "Gravé dans la pierre"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "ars_nouveau:sourcestone",
+          "count": 1
+         },
+         "ingredients": [
+          {
+           "item": "ars_nouveau:smooth_sourcestone_mosaic"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      },
+      {
+       "id": "ars_nouveau:smooth_sourcestone_small_bricks_to_sourcestone",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ars_nouveau/sourcestone",
+        "title": {
+         "en": "Set in Sourcestone",
+         "fr": "Gravé dans la pierre"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "ars_nouveau:sourcestone",
+          "count": 1
+         },
+         "ingredients": [
+          {
+           "item": "ars_nouveau:smooth_sourcestone_small_bricks"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      },
+      {
+       "id": "ars_nouveau:smooth_sourcestone_to_sourcestone",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ars_nouveau/sourcestone",
+        "title": {
+         "en": "Set in Sourcestone",
+         "fr": "Gravé dans la pierre"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "ars_nouveau:sourcestone",
+          "count": 1
+         },
+         "ingredients": [
+          {
+           "item": "ars_nouveau:smooth_sourcestone"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      },
+      {
+       "id": "ars_nouveau:sourcestone",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ars_nouveau/sourcestone",
+        "title": {
+         "en": "Set in Sourcestone",
+         "fr": "Gravé dans la pierre"
+        },
+        "recipe": {
+         "key": {
+          "x": {
+           "tag": "c:stones"
+          },
+          "y": {
+           "tag": "c:gems/source"
+          }
+         },
+         "pattern": [
+          "xxx",
+          "xyx",
+          "xxx"
+         ],
+         "result": {
+          "id": "ars_nouveau:sourcestone",
+          "count": 8
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      },
+      {
+       "id": "ars_nouveau:sourcestone_alternating_to_sourcestone",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ars_nouveau/sourcestone",
+        "title": {
+         "en": "Set in Sourcestone",
+         "fr": "Gravé dans la pierre"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "ars_nouveau:sourcestone",
+          "count": 1
+         },
+         "ingredients": [
+          {
+           "item": "ars_nouveau:sourcestone_alternating"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      },
+      {
+       "id": "ars_nouveau:sourcestone_basketweave_to_sourcestone",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ars_nouveau/sourcestone",
+        "title": {
+         "en": "Set in Sourcestone",
+         "fr": "Gravé dans la pierre"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "ars_nouveau:sourcestone",
+          "count": 1
+         },
+         "ingredients": [
+          {
+           "item": "ars_nouveau:sourcestone_basketweave"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      },
+      {
+       "id": "ars_nouveau:sourcestone_large_bricks_to_sourcestone",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ars_nouveau/sourcestone",
+        "title": {
+         "en": "Set in Sourcestone",
+         "fr": "Gravé dans la pierre"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "ars_nouveau:sourcestone",
+          "count": 1
+         },
+         "ingredients": [
+          {
+           "item": "ars_nouveau:sourcestone_large_bricks"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      },
+      {
+       "id": "ars_nouveau:sourcestone_mosaic_to_sourcestone",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ars_nouveau/sourcestone",
+        "title": {
+         "en": "Set in Sourcestone",
+         "fr": "Gravé dans la pierre"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "ars_nouveau:sourcestone",
+          "count": 1
+         },
+         "ingredients": [
+          {
+           "item": "ars_nouveau:sourcestone_mosaic"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      },
+      {
+       "id": "ars_nouveau:sourcestone_small_bricks_to_sourcestone",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ars_nouveau/sourcestone",
+        "title": {
+         "en": "Set in Sourcestone",
+         "fr": "Gravé dans la pierre"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "ars_nouveau:sourcestone",
+          "count": 1
+         },
+         "ingredients": [
+          {
+           "item": "ars_nouveau:sourcestone_small_bricks"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    }
+   ],
+   "effort": null,
+   "power": {
+    "score": 8.86,
+    "depth": 5,
+    "reach": 209,
+    "tier": 0,
+    "needs": [
+     "ars_nouveau:imbuement_chamber"
+    ],
+    "keystones": {
+     "ars_nouveau:sourcestone": [
+      "shared:5"
+     ]
+    }
+   },
+   "source": "tool",
+   "description": {
+    "en": "Sourcestone, the building block of the Ars Nouveau mage.",
+    "fr": "La pierre de source, le bloc de construction du mage d'Ars Nouveau."
+   }
+  },
+  {
+   "key": "create/electron_tube",
+   "graph": "create",
+   "stage": 2,
+   "title": {
+    "en": "Tube Amp",
+    "fr": "Lampe électronique"
+   },
+   "requires": [
+    "create/crushing_wheel",
+    "tutorial/ore_doubling"
+   ],
+   "validation": {
+    "type": "deliver",
+    "items": [
+     {
+      "item": "arffornia:polymer_plate",
+      "count": 7
+     },
+     {
+      "item": "arffornia:energy_lattice",
+      "count": 1
+     },
+     {
+      "item": "create:polished_rose_quartz",
+      "count": 20
+     }
+    ]
+   },
+   "unlocks": [
+    {
+     "item": "create:electron_tube",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "create:crafting/materials/electron_tube",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/create/electron_tube",
+        "title": {
+         "en": "Tube Amp",
+         "fr": "Lampe électronique"
+        },
+        "recipe": {
+         "key": {
+          "L": {
+           "item": "create:polished_rose_quartz"
+          },
+          "N": {
+           "tag": "c:plates/iron"
+          }
+         },
+         "pattern": [
+          "L",
+          "N"
+         ],
+         "result": {
+          "id": "create:electron_tube",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    },
+    {
+     "item": "create:mechanical_saw",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "create:crafting/kinetics/mechanical_saw",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/create/electron_tube",
+        "title": {
+         "en": "Tube Amp",
+         "fr": "Lampe électronique"
+        },
+        "recipe": {
+         "key": {
+          "A": {
+           "tag": "c:plates/iron"
+          },
+          "C": {
+           "item": "create:andesite_casing"
+          },
+          "I": {
+           "tag": "c:ingots/iron"
+          }
+         },
+         "pattern": [
+          " A ",
+          "AIA",
+          " C "
+         ],
+         "result": {
+          "id": "create:mechanical_saw",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    },
+    {
+     "item": "create:transmitter",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "create:crafting/materials/transmitter",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/create/electron_tube",
+        "title": {
+         "en": "Tube Amp",
+         "fr": "Lampe électronique"
+        },
+        "recipe": {
+         "key": {
+          "L": {
+           "tag": "c:plates/copper"
+          },
+          "N": {
+           "item": "minecraft:lightning_rod"
+          },
+          "R": {
+           "tag": "c:dusts/redstone"
+          }
+         },
+         "pattern": [
+          " N ",
+          "LLL",
+          " R "
+         ],
+         "result": {
+          "id": "create:transmitter",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    },
+    {
+     "item": "create:chute",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "create:crafting/kinetics/chute",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/create/electron_tube",
+        "title": {
+         "en": "Tube Amp",
+         "fr": "Lampe électronique"
+        },
+        "recipe": {
+         "key": {
+          "A": {
+           "tag": "c:plates/iron"
+          },
+          "I": {
+           "tag": "c:ingots/iron"
+          }
+         },
+         "pattern": [
+          "A",
+          "I",
+          "A"
+         ],
+         "result": {
+          "id": "create:chute",
+          "count": 4
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    }
+   ],
+   "effort": null,
+   "power": {
+    "score": 6.66,
+    "depth": 4,
+    "reach": 73,
+    "tier": 0,
+    "needs": [
+     "create:mechanical_press",
+     "create:sand_paper",
+     "mekanism:metallurgic_infuser"
+    ],
+    "keystones": {
+     "create:electron_tube": [
+      "builds:createaddition",
+      "shared:17"
+     ],
+     "create:mechanical_saw": [
+      "machine"
+     ],
+     "create:transmitter": [
+      "shared:3"
+     ],
+     "create:chute": [
+      "builds:createaddition",
+      "shared:3"
+     ]
+    }
+   },
+   "source": "tool",
+   "description": {
+    "en": "The electron tube for Create's precision machines, and the stock link.",
+    "fr": "Le tube électronique des machines de précision de Create, et la liaison de stock."
+   }
+  },
+  {
+   "key": "create/fluid_pipe",
+   "graph": "create",
+   "stage": 2,
+   "title": {
+    "en": "Fluid Pipe",
+    "fr": "Tuyau à fluide"
+   },
+   "requires": [
+    "create/electron_tube"
+   ],
+   "validation": {
+    "type": "deliver",
+    "items": [
+     {
+      "item": "arffornia:energy_lattice",
+      "count": 1
+     },
+     {
+      "item": "arffornia:machine_core_pack",
+      "count": 1
+     },
+     {
+      "item": "create:polished_rose_quartz",
+      "count": 20
+     }
+    ]
+   },
+   "unlocks": [
+    {
+     "item": "create:fluid_pipe",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "create:crafting/kinetics/fluid_pipe",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/create/fluid_pipe",
+        "title": {
+         "en": "Fluid Pipe",
+         "fr": "Tuyau à fluide"
+        },
+        "recipe": {
+         "key": {
+          "C": {
+           "tag": "c:ingots/copper"
+          },
+          "S": {
+           "tag": "c:plates/copper"
+          }
+         },
+         "pattern": [
+          "SCS"
+         ],
+         "result": {
+          "id": "create:fluid_pipe",
+          "count": 4
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      },
+      {
+       "id": "create:crafting/kinetics/fluid_pipe_vertical",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/create/fluid_pipe",
+        "title": {
+         "en": "Fluid Pipe",
+         "fr": "Tuyau à fluide"
+        },
+        "recipe": {
+         "key": {
+          "C": {
+           "tag": "c:ingots/copper"
+          },
+          "S": {
+           "tag": "c:plates/copper"
+          }
+         },
+         "pattern": [
+          "S",
+          "C",
+          "S"
+         ],
+         "result": {
+          "id": "create:fluid_pipe",
+          "count": 4
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    }
+   ],
+   "effort": null,
+   "power": {
+    "score": 5.16,
+    "depth": 4,
+    "reach": 4,
+    "tier": 0,
+    "needs": [
+     "create:mechanical_press"
+    ],
+    "keystones": {
+     "create:fluid_pipe": [
+      "shared:3"
+     ]
+    }
+   },
+   "source": "tool"
+  },
+  {
+   "key": "create/encased_fan",
+   "graph": "create",
+   "stage": 3,
+   "title": {
+    "en": "Big Fan of This",
+    "fr": "Fan de la première heure"
+   },
+   "requires": [
+    "tutorial/first_farm"
+   ],
+   "validation": {
+    "type": "deliver",
+    "items": [
+     {
+      "item": "arffornia:power_pack",
+      "count": 2
+     },
+     {
+      "item": "arffornia:mob_matrix",
+      "count": 9
+     },
+     {
+      "item": "create:propeller",
+      "count": 18
+     }
+    ]
+   },
+   "unlocks": [
+    {
+     "item": "create:encased_fan",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "create:crafting/kinetics/encased_fan",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/create/encased_fan",
+        "title": {
+         "en": "Big Fan of This",
+         "fr": "Fan de la première heure"
+        },
+        "recipe": {
+         "key": {
+          "A": {
+           "item": "create:andesite_casing"
+          },
+          "P": {
+           "item": "create:propeller"
+          },
+          "S": {
+           "item": "create:shaft"
+          }
+         },
+         "pattern": [
+          "S",
+          "A",
+          "P"
+         ],
+         "result": {
+          "id": "create:encased_fan",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    }
+   ],
+   "effort": null,
+   "power": {
+    "score": 8.63,
+    "depth": 5,
+    "reach": 153,
+    "tier": 0,
+    "needs": [
+     "create:mechanical_press"
+    ],
+    "keystones": {
+     "create:encased_fan": [
+      "machine"
+     ]
+    }
+   },
+   "source": "tool",
+   "description": {
+    "en": "The encased fan: bulk washing and haunting.",
+    "fr": "Le ventilateur : lavage et hantise en vrac."
+   }
+  },
+  {
+   "key": "farmersdelight/canvas",
+   "graph": "farmersdelight",
+   "stage": 2,
+   "title": {
+    "en": "On Canvas",
+    "fr": "Sur la toile"
+   },
+   "requires": [
+    "farmersdelight/cutting_board",
+    "tutorial/first_automation"
+   ],
+   "validation": {
+    "type": "deliver",
+    "items": [
+     {
+      "item": "arffornia:growth_matrix",
+      "count": 2
+     },
+     {
+      "item": "arffornia:polymer_plate",
+      "count": 7
+     },
+     {
+      "item": "farmersdelight:straw",
+      "count": 20
+     }
+    ]
+   },
+   "unlocks": [
+    {
+     "item": "farmersdelight:canvas",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "farmersdelight:canvas",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/farmersdelight/canvas",
+        "title": {
+         "en": "On Canvas",
+         "fr": "Sur la toile"
+        },
+        "recipe": {
+         "key": {
+          "#": {
+           "item": "farmersdelight:straw"
+          }
+         },
+         "pattern": [
+          "##",
+          "##"
+         ],
+         "result": {
+          "id": "farmersdelight:canvas",
+          "count": 1
+         },
+         "group": "fd_canvas",
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      },
+      {
+       "id": "farmersdelight:canvas_from_canvas_rug",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/farmersdelight/canvas",
+        "title": {
+         "en": "On Canvas",
+         "fr": "Sur la toile"
+        },
+        "recipe": {
+         "group": "fd_canvas",
+         "category": "misc",
+         "result": {
+          "id": "farmersdelight:canvas",
+          "count": 1
+         },
+         "ingredients": [
+          {
+           "item": "farmersdelight:canvas_rug"
+          },
+          {
+           "item": "farmersdelight:canvas_rug"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    },
+    {
+     "item": "farmersdelight:safety_net",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "farmersdelight:safety_net",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/farmersdelight/canvas",
+        "title": {
+         "en": "On Canvas",
+         "fr": "Sur la toile"
+        },
+        "recipe": {
+         "key": {
+          "r": {
+           "item": "farmersdelight:rope"
+          }
+         },
+         "pattern": [
+          "rr",
+          "rr"
+         ],
+         "result": {
+          "id": "farmersdelight:safety_net",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    }
+   ],
+   "effort": null,
+   "power": {
+    "score": 6.68,
+    "depth": 5,
+    "reach": 41,
+    "tier": 0,
+    "needs": [
+     "farmersdelight:cutting_board"
+    ],
+    "keystones": {
+     "farmersdelight:canvas": [
+      "builds:create_integrated_farming",
+      "shared:5"
+     ],
+     "farmersdelight:safety_net": [
+      "builds:create_integrated_farming"
+     ]
+    }
+   },
+   "source": "tool",
+   "description": {
+    "en": "Canvas, woven from straw, for canvas signs and more.",
+    "fr": "La toile, tissée avec de la paille, pour les panneaux en toile."
+   }
+  },
+  {
+   "key": "ae2/vibration_chamber",
+   "graph": "ae2",
+   "stage": 5,
+   "title": {
+    "en": "Good Vibrations Only",
+    "fr": "Que des bonnes vibes"
+   },
+   "requires": [
+    "tutorial/first_storage"
+   ],
+   "validation": {
+    "type": "deliver",
+    "items": [
+     {
+      "item": "ae2:logic_processor",
+      "count": 2700
+     }
+    ]
+   },
+   "unlocks": [
+    {
+     "item": "ae2:vibration_chamber",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "ae2:network/blocks/energy_vibration_chamber",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ae2/vibration_chamber",
+        "title": {
+         "en": "Good Vibrations Only",
+         "fr": "Que des bonnes vibes"
+        },
+        "recipe": {
+         "key": {
+          "a": {
+           "tag": "c:ingots/iron"
+          },
+          "b": {
+           "item": "minecraft:furnace"
+          },
+          "c": {
+           "item": "ae2:energy_acceptor"
+          },
+          "d": {
+           "tag": "c:ingots/copper"
+          },
+          "e": {
+           "tag": "c:gems/fluix"
+          }
+         },
+         "pattern": [
+          "ded",
+          "aba",
+          "aca"
+         ],
+         "result": {
+          "id": "ae2:vibration_chamber",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    },
+    {
+     "item": "ae2:crafting_unit",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "ae2:network/crafting/cpu_crafting_unit",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ae2/vibration_chamber",
+        "title": {
+         "en": "Good Vibrations Only",
+         "fr": "Que des bonnes vibes"
+        },
+        "recipe": {
+         "key": {
+          "a": {
+           "tag": "c:ingots/iron"
+          },
+          "b": {
+           "item": "ae2:calculation_processor"
+          },
+          "c": {
+           "item": "ae2:fluix_glass_cable"
+          },
+          "d": {
+           "item": "ae2:logic_processor"
+          }
+         },
+         "pattern": [
+          "aba",
+          "cdc",
+          "aba"
+         ],
+         "result": {
+          "id": "ae2:crafting_unit",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    },
+    {
+     "item": "ae2:fluix_smart_cable",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "ae2:network/cables/smart_fluix",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ae2/vibration_chamber",
+        "title": {
+         "en": "Good Vibrations Only",
+         "fr": "Que des bonnes vibes"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "ae2:fluix_smart_cable",
+          "count": 1
+         },
+         "ingredients": [
+          {
+           "item": "ae2:fluix_covered_cable"
+          },
+          {
+           "tag": "c:dusts/redstone"
+          },
+          {
+           "tag": "c:dusts/glowstone"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      },
+      {
+       "id": "ae2:network/cables/smart_fluix_clean",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ae2/vibration_chamber",
+        "title": {
+         "en": "Good Vibrations Only",
+         "fr": "Que des bonnes vibes"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "ae2:fluix_smart_cable",
+          "count": 1
+         },
+         "ingredients": [
+          {
+           "base": {
+            "tag": "ae2:smart_cable"
+           },
+           "subtracted": {
+            "item": "ae2:fluix_smart_cable"
+           },
+           "type": "neoforge:difference"
+          },
+          {
+           "tag": "ae2:can_remove_color"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    },
+    {
+     "item": "ae2:pattern_provider",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "ae2:network/blocks/pattern_providers_interface",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ae2/vibration_chamber",
+        "title": {
+         "en": "Good Vibrations Only",
+         "fr": "Que des bonnes vibes"
+        },
+        "recipe": {
+         "key": {
+          "a": {
+           "tag": "c:ingots/iron"
+          },
+          "b": {
+           "item": "minecraft:crafting_table"
+          },
+          "c": {
+           "item": "ae2:annihilation_core"
+          },
+          "d": {
+           "item": "ae2:formation_core"
+          }
+         },
+         "pattern": [
+          "aba",
+          "c d",
+          "aba"
+         ],
+         "result": {
+          "id": "ae2:pattern_provider",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      },
+      {
+       "id": "ae2:network/blocks/pattern_providers_interface_alt",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/ae2/vibration_chamber",
+        "title": {
+         "en": "Good Vibrations Only",
+         "fr": "Que des bonnes vibes"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "ae2:pattern_provider",
+          "count": 1
+         },
+         "ingredients": [
+          {
+           "item": "ae2:cable_pattern_provider"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    }
+   ],
+   "effort": null,
+   "power": {
+    "score": 11.08,
+    "depth": 9,
+    "reach": 170,
+    "tier": 0,
+    "needs": [
+     "ae2:annihilation_core",
+     "ae2:charger",
+     "ae2:energy_acceptor",
+     "ae2:fluix_glass_cable",
+     "ae2:formation_core"
+    ],
+    "keystones": {
+     "ae2:vibration_chamber": [
+      "builds:advanced_ae"
+     ],
+     "ae2:crafting_unit": [
+      "builds:advanced_ae",
+      "builds:megacells",
+      "shared:7"
+     ],
+     "ae2:fluix_smart_cable": [
+      "builds:megacells"
+     ],
+     "ae2:pattern_provider": [
+      "builds:advanced_ae",
+      "builds:megacells"
+     ]
+    }
+   },
+   "source": "tool",
+   "description": {
+    "en": "The vibration chamber burns fuel to power your AE2 network.",
+    "fr": "La chambre à vibrations brûle du combustible pour alimenter ton réseau AE2."
+   }
+  },
+  {
+   "key": "create/display_board",
+   "graph": "create",
+   "stage": 2,
+   "title": {
+    "en": "Assemble the Crafters!",
+    "fr": "Crafteurs, rassemblement !"
+   },
+   "requires": [
+    "create/fluid_pipe"
+   ],
+   "validation": {
+    "type": "deliver",
+    "items": [
+     {
+      "item": "arffornia:polymer_plate",
+      "count": 7
+     },
+     {
+      "item": "arffornia:energy_lattice",
+      "count": 1
+     },
+     {
+      "item": "create:andesite_alloy",
+      "count": 20
+     }
+    ]
+   },
+   "unlocks": [
+    {
+     "item": "create:display_board",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "create:crafting/kinetics/display_board",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/create/display_board",
+        "title": {
+         "en": "Assemble the Crafters!",
+         "fr": "Crafteurs, rassemblement !"
+        },
+        "recipe": {
+         "key": {
+          "A": {
+           "item": "create:electron_tube"
+          },
+          "P": {
+           "item": "create:andesite_alloy"
+          }
+         },
+         "pattern": [
+          "PAP"
+         ],
+         "result": {
+          "id": "create:display_board",
+          "count": 2
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    },
+    {
+     "item": "create:stock_link",
+     "gate_mode": "crafting",
+     "recipes_to_ban": [],
+     "recipe": null,
+     "recipes": [
+      {
+       "id": "create:crafting/logistics/stock_link",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/create/display_board",
+        "title": {
+         "en": "Assemble the Crafters!",
+         "fr": "Crafteurs, rassemblement !"
+        },
+        "recipe": {
+         "key": {
+          "B": {
+           "item": "create:item_vault"
+          },
+          "C": {
+           "item": "create:transmitter"
+          }
+         },
+         "pattern": [
+          "C",
+          "B"
+         ],
+         "result": {
+          "id": "create:stock_link",
+          "count": 1
+         },
+         "category": "misc",
+         "type": "minecraft:crafting_shaped"
+        }
+       }
+      },
+      {
+       "id": "create:crafting/logistics/stock_link_clear",
+       "body": {
+        "type": "arffornia:staged",
+        "gate": "arffornia:milestone/create/display_board",
+        "title": {
+         "en": "Assemble the Crafters!",
+         "fr": "Crafteurs, rassemblement !"
+        },
+        "recipe": {
+         "category": "misc",
+         "result": {
+          "id": "create:stock_link",
+          "count": 1
+         },
+         "ingredients": [
+          {
+           "item": "create:stock_link"
+          }
+         ],
+         "type": "minecraft:crafting_shapeless"
+        }
+       }
+      }
+     ],
+     "shop_price": null
+    }
+   ],
+   "effort": null,
+   "power": {
+    "score": 6.5,
+    "depth": 5,
+    "reach": 10,
+    "tier": 0,
+    "needs": [
+     "create:electron_tube",
+     "create:transmitter"
+    ],
+    "keystones": {
+     "create:display_board": [
+      "builds:createrailwaysnavigator"
+     ],
+     "create:stock_link": [
+      "shared:3"
+     ]
+    }
+   },
+   "source": "tool",
+   "description": {
+    "en": "Mechanical crafter for big recipes, and the display board.",
+    "fr": "L'établi mécanique pour les grandes recettes, et le panneau d'affichage."
+   }
+  }
+ ]
+}

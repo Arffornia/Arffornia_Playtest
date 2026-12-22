@@ -24,7 +24,7 @@ services:
     mem_limit: 256m
 
   app:
-    image: ghcr.io/arffornia/arffornia_website:main
+    image: ${ARF_WEBSITE_IMAGE:-ghcr.io/arffornia/arffornia_website:main}
     <<: *env
     depends_on:
       db: { condition: service_healthy }
@@ -49,7 +49,7 @@ services:
     mem_limit: 384m
 
   web:
-    image: ghcr.io/arffornia/nginx_arffornia_website:main
+    image: ${ARF_NGINX_IMAGE:-ghcr.io/arffornia/nginx_arffornia_website:main}
     environment:
       TARGET_HOST: app
       TARGET_PORT: "9000"

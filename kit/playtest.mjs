@@ -7,6 +7,8 @@
 //   playtest up main [--ttl 24h] [--no-wait]              start the test server on main + edge (no PR)
 //   playtest up <pr> --local [--light|--full] [--no-api] [--no-op] [--software-gl] [--dry-run]   on this machine;
 //        light: website API on seed data (--no-api), you are op (--no-op), host GPU (--software-gl: llvmpipe)
+//   playtest demo [start] [--name Pionnier] [--lang fr_fr]   the private demo pack on this machine, for one player (Linux)
+//   playtest demo reset | demo console <command>         back to a first join; run a server command
 //   playtest status [--json] [--no-probe]                 slots, who holds them, expiry, health
 //   playtest extend <slot> [24h]                          push the expiry back (7 days at most)
 //   playtest down <slot|pr> [--via-pr] | down --local    free a slot, or stop the local environment
@@ -26,6 +28,7 @@ import * as health from './lib/health.mjs';
 import { checklistText, buildCard, loadSessions } from './lib/card.mjs';
 import { guide, loadPR, MARK_REPORT } from './lib/guide.mjs';
 import { HOME, upLocal, downLocal } from './lib/local.mjs';
+import { demo } from './lib/demo.mjs';
 
 export class UsageError extends Error {}
 const fail = (m) => { throw new UsageError(m); };
@@ -281,6 +284,7 @@ export async function run(argv, ctx = defaultCtx()) {
   const { pos, opts } = parseArgs(rest);
   switch (cmd) {
     case 'up': return up(pos, opts, ctx);
+    case 'demo': return demo(pos, opts, ctx.log);
     case 'status': return status(opts, ctx);
     case 'extend': return extend(pos, opts, ctx);
     case 'down': return down(pos, opts, ctx);

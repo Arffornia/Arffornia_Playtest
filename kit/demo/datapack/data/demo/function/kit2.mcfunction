@@ -7,6 +7,7 @@ give @s minecraft:bricks 15
 give @s minecraft:magma_block 1
 give @s arffornia:wrench 1
 give @s minecraft:iron_ingot 16
+give @s minecraft:dirt 8
 give @s minecraft:charcoal 8
 give @s minecraft:coal 16
 tellraw @s {"text":"Kit 2 : la Fonderie.","color":"gold"}

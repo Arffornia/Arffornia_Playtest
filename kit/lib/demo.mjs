@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HOME, startApi, stopApi, setToml, tail, waitForLog, API_BASE, API_COMPOSE, readLock } from './local.mjs';
+import { HOME, startApi, stopApi, setToml, tail, waitForLog, API_BASE, API_COMPOSE, DEMO_LOCK, readLock } from './local.mjs';
 
 const KIT = fileURLToPath(new URL('../demo/', import.meta.url));
 export const PINS = JSON.parse(fs.readFileSync(path.join(KIT, 'pins.json'), 'utf8'));
@@ -15,8 +15,9 @@ const SERVER = path.join(ROOT, 'server');
 const CLIENT = path.join(ROOT, 'client');
 const PROJECT = 'arf-demo-api';
 const RCON_PORT = 25585;
-// Velocity's player forwarding: the player joins this server directly.
-const SKIPPED = ['modrinth:tdpr4TRc'];
+// Velocity's player forwarding (the player joins this server directly) and the Prometheus exporter, which listens on
+// every interface.
+const SKIPPED = ['modrinth:tdpr4TRc', 'curseforge:351938:5657655'];
 
 const digest = (type, data) => crypto.createHash(type).update(data).digest('hex');
 const matches = (file, type, hash) => fs.existsSync(file) && digest(type, fs.readFileSync(file)) === hash;
@@ -78,12 +79,15 @@ async function installPack(kind, dir, log) {
 
 async function installServer(log) {
   const args = path.join(SERVER, 'libraries/net/neoforged/neoforge', PINS.neoforge, 'unix_args.txt');
-  if (!fs.existsSync(args)) {
+  // The installer writes unix_args.txt first, so only our own mark says it finished.
+  const installed = path.join(SERVER, `.neoforge-${PINS.neoforge}`);
+  if (!fs.existsSync(installed)) {
     log(`installing NeoForge ${PINS.neoforge} (server)`);
     const url = `https://maven.neoforged.net/releases/net/neoforged/neoforge/${PINS.neoforge}/neoforge-${PINS.neoforge}-installer.jar`;
     const jar = path.join(ROOT, 'cache', 'neoforge-installer.jar');
-    await download(url, jar, 'sha256', (await get(`${url}.sha256`)).toString().trim());
+    await download(url, jar, 'sha256', PINS.neoforgeInstaller);
     execFileSync('java', ['-jar', jar, '--installServer', SERVER], { cwd: path.dirname(jar), stdio: ['ignore', 'ignore', 'inherit'] });
+    fs.writeFileSync(installed, '');
   }
   return args;
 }
@@ -94,31 +98,39 @@ export const serverProperties = (rconPassword) => `${[
   'enable-rcon=true', `rcon.port=${RCON_PORT}`, `rcon.password=${rconPassword}`, 'max-tick-time=-1',
 ].join('\n')}\n`;
 
-// Minecraft's remote console: one authenticated connection per call.
+// Minecraft's remote console: one authenticated connection per call. A long answer comes in several packets, so each
+// command is followed by an empty request whose own answer marks the end.
 export function rcon(commands, password, port = RCON_PORT) {
   return new Promise((resolve, reject) => {
     const socket = net.connect(port, '127.0.0.1');
-    const replies = []; let buffer = Buffer.alloc(0); let next = -1;
-    const send = (type, body) => {
+    const replies = []; let buffer = Buffer.alloc(0);
+    const COMMAND = 7; const END = 8;
+    const send = (id, type, body) => {
       const text = Buffer.from(body);
       const packet = Buffer.alloc(14 + text.length);
-      packet.writeInt32LE(10 + text.length, 0); packet.writeInt32LE(7, 4); packet.writeInt32LE(type, 8);
+      packet.writeInt32LE(10 + text.length, 0); packet.writeInt32LE(id, 4); packet.writeInt32LE(type, 8);
       text.copy(packet, 12);
       socket.write(packet);
     };
+    const next = () => { if (replies.length === commands.length) { socket.end(); resolve(replies); } else send(COMMAND, 2, commands[replies.length]); };
+    let isLoggedIn = false; let answer = null;
     socket.setTimeout(60e3, () => socket.destroy(new Error('the server did not answer')));
     socket.on('error', reject);
-    socket.on('connect', () => send(3, password));
+    socket.on('close', () => {
+      // `stop` closes the console right after its answer.
+      if (answer !== null && replies.length === commands.length - 1) resolve([...replies, answer]);
+      else reject(new Error('the server closed the console'));
+    });
+    socket.on('connect', () => send(COMMAND, 3, password));
     socket.on('data', (chunk) => {
       buffer = Buffer.concat([buffer, chunk]);
       while (buffer.length >= 4 && buffer.length >= 4 + buffer.readInt32LE(0)) {
         const size = buffer.readInt32LE(0);
-        if (buffer.readInt32LE(4) === -1) { socket.destroy(new Error('wrong console password')); return; }
-        if (next >= 0) replies.push(buffer.toString('utf8', 12, 2 + size));
+        const id = buffer.readInt32LE(4);
+        const body = buffer.toString('utf8', 12, 2 + size);
         buffer = buffer.subarray(4 + size);
-        next += 1;
-        if (next === commands.length) { socket.end(); resolve(replies); return; }
-        send(2, commands[next]);
+        if (id === -1) { socket.destroy(new Error('wrong console password')); return; }
+        if (!isLoggedIn) { isLoggedIn = true; next(); } else if (id === END) { replies.push(answer); answer = null; next(); } else if (answer === null) { answer = body; send(END, 0, ''); } else answer += body;
       }
     });
   });
@@ -133,11 +145,15 @@ function compose(args, { env = {}, timeoutMs } = {}) {
 // One goal every two seconds: each is a separate call to the website, which refuses a goal whose requirement is not done yet.
 export function goalFunctions(ids) {
   const last = ids.length - 1;
-  return Object.fromEntries(ids.map((id, i) => [`objectif_${i}`, [
-    `execute as @a[tag=objectifs] run function demo:objectif {id:${id}}`,
-    i < last ? `schedule function demo:objectif_${i + 1} 2s` : 'tag @a remove objectifs',
+  return Object.fromEntries(ids.map((id, i) => [`goal_${i}`, [
+    `execute as @a[tag=demo_goals] run function demo:goal {id:${id}}`,
+    i < last ? `schedule function demo:goal_${i + 1} 2s` : 'tag @a remove demo_goals',
   ].join('\n') + '\n']));
 }
+
+// Kit 3 completes every stage 1 goal but the last, which the threshold (6 of 7) does not need. The first one is
+// normally delivered for real by then; completing it again changes nothing.
+export const stageOneGoals = (model) => model.milestones.filter((m) => m.stage === 1).map((m) => m.key).slice(0, -1);
 
 async function startWebsite(log) {
   const envFile = path.join(ROOT, 'api', 'api.env');
@@ -156,9 +172,7 @@ async function startWebsite(log) {
     log(artisan('progression:publish-draft', '--note=demo stages', '--force-warnings').trim().split('\n').slice(-1)[0]);
     psql(`truncate demo_model; insert into demo_model values ('${model}')`);
   }
-  // Kit 3 completes every stage 1 goal but the first (delivered for real) and the last (the threshold is 6 of 7).
-  const document = JSON.parse(fs.readFileSync(path.join(KIT, 'model.json'), 'utf8'));
-  const keys = document.milestones.filter((m) => m.stage === 1).map((m) => m.key).slice(1, -1);
+  const keys = stageOneGoals(JSON.parse(fs.readFileSync(path.join(KIT, 'model.json'), 'utf8')));
   const ids = keys.map((key) => psql(`select id from milestones where key = '${key}'`));
   const functions = path.join(SERVER, 'world/datapacks/demo/data/demo/function');
   for (const [name, text] of Object.entries(goalFunctions(ids))) fs.writeFileSync(path.join(functions, `${name}.mcfunction`), text);
@@ -166,17 +180,35 @@ async function startWebsite(log) {
 
 // Both run detached, so Ctrl+C reaches this process only and the world is saved before anything dies.
 const killGroup = (child, signal) => { try { process.kill(-child.pid, signal); } catch { /* gone */ } };
+const isGone = (child) => child.exitCode !== null || child.signalCode !== null;
+const isAlive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
+const wait = (ms) => new Promise((s) => { setTimeout(s, ms); });
 
-const LOCK = path.join(ROOT, 'running.pid');
-function isRunning() {
-  try { process.kill(Number(fs.readFileSync(LOCK, 'utf8')), 0); return true; } catch { return false; }
+const readRun = () => { try { return JSON.parse(fs.readFileSync(DEMO_LOCK, 'utf8')); } catch { return null; } };
+const isRunning = () => { const run = readRun(); return !!run && isAlive(run.pid); };
+
+// FTB Chunks asks LuckPerms about each player who leaves; stopping closes LuckPerms first, so a player still online
+// makes the stop fail before the world is saved.
+const askServerToStop = () => rcon(['kick @a', 'save-all flush', 'stop'], rconPassword());
+
+// A demo killed from outside leaves its server behind, holding the world and the ports.
+async function stopOrphan(log) {
+  const pid = readRun()?.server;
+  const isOurs = () => { try { return fs.readlinkSync(`/proc/${pid}/cwd`) === SERVER; } catch { return false; } };
+  if (!pid || !isOurs()) return;
+  log('stopping the server a previous demo left behind');
+  await askServerToStop().catch(() => killGroup({ pid }, 'SIGTERM'));
+  for (let i = 0; i < 60 && isOurs(); i++) await wait(1000);
+  if (isOurs()) killGroup({ pid }, 'SIGKILL');
 }
 
 export async function demo(pos, opts, log = console.log) {
   const [action = 'start', ...rest] = pos;
+  if (action === 'console' && !isRunning()) throw new Error('the demo is not running');
   if (action === 'console') return (await rcon([rest.join(' ')], rconPassword())).forEach((r) => log(r));
   if (action === 'reset') {
     if (isRunning()) throw new Error('close the game first, then run this again');
+    await stopOrphan(log);
     compose(['down', '--volumes', '--remove-orphans']);
     for (const d of ['world', 'logs']) fs.rmSync(path.join(SERVER, d), { recursive: true, force: true });
     return log('The world, the player and the progression are gone. The next start is a first join.');
@@ -186,28 +218,27 @@ export async function demo(pos, opts, log = console.log) {
   if (isRunning()) throw new Error('the demo is already running');
   if (readLock()) throw new Error('a local environment is running. Run "playtest down --local" first.');
   fs.mkdirSync(ROOT, { recursive: true });
-  fs.writeFileSync(LOCK, String(process.pid));
+  await stopOrphan(log);
+  const run = { pid: process.pid };
+  fs.writeFileSync(DEMO_LOCK, JSON.stringify(run));
 
   const children = [];
-  let stopping = false;
-  const stop = async () => {
-    if (stopping) return;
-    stopping = true;
+  let stopped = null;
+  const stopAll = async () => {
     log('stopping the server and saving the world');
     const [server, client] = children;
-    if (client && client.exitCode === null) killGroup(client, 'SIGTERM');
-    if (server && server.exitCode === null) {
-      const gone = new Promise((s) => server.once('exit', s));
-      // FTB Chunks asks LuckPerms about each player who leaves; stopping closes LuckPerms first, so a player still
-      // online makes the stop fail before the world is saved.
-      await rcon(['kick @a', 'save-all flush', 'stop'], rconPassword()).catch(() => killGroup(server, 'SIGTERM'));
-      await Promise.race([gone, new Promise((s) => setTimeout(s, 60e3))]);
-      if (server.exitCode === null) killGroup(server, 'SIGKILL');
+    if (client && !isGone(client)) killGroup(client, 'SIGTERM');
+    if (server && !isGone(server)) {
+      await askServerToStop().catch(() => killGroup(server, 'SIGTERM'));
+      for (let i = 0; i < 60 && !isGone(server); i++) await wait(1000);
+      if (!isGone(server)) killGroup(server, 'SIGKILL');
     }
     stopApi(compose);
-    fs.rmSync(LOCK, { force: true });
+    fs.rmSync(DEMO_LOCK, { force: true });
   };
-  for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(sig, () => stop().finally(() => process.exit(130)));
+  const stop = () => { stopped ??= stopAll(); return stopped; };
+  // Not `once`: a second Ctrl+C must not kill this process while the world is being saved.
+  for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => stop().finally(() => process.exit(130)));
 
   try {
     log('1/4 installing the demo pack');
@@ -215,6 +246,8 @@ export async function demo(pos, opts, log = console.log) {
     await installPack('demo-launcher', CLIENT, log);
     const args = await installServer(log);
     setToml(path.join(CLIENT, 'config', 'arffornia-common.toml'), 'api', { baseUrl: API_BASE });
+    // The metrics page has no password and listens on every interface.
+    setToml(path.join(SERVER, 'config', 'arffornia-common.toml'), 'metrics', { enabled: false });
     fs.writeFileSync(path.join(SERVER, 'eula.txt'), 'eula=true\n');
     fs.writeFileSync(path.join(SERVER, 'server.properties'), serverProperties(crypto.randomBytes(18).toString('base64url')), { mode: 0o600 });
     const datapack = path.join(SERVER, 'world', 'datapacks', 'demo');
@@ -231,8 +264,10 @@ export async function demo(pos, opts, log = console.log) {
     const out = fs.openSync(serverLog, 'w');
     const server = spawn('java', ['-Xms1G', '-Xmx4G', `@${path.relative(SERVER, args)}`, 'nogui'], { cwd: SERVER, detached: true, stdio: ['ignore', out, out] });
     children.push(server);
-    await waitForLog(serverLog, /Done \(\d/, { exited: () => (server.exitCode === null ? null : `exit code ${server.exitCode}`), timeoutMs: 10 * 60e3, name: 'server' });
+    fs.writeFileSync(DEMO_LOCK, JSON.stringify({ ...run, server: server.pid }));
+    await waitForLog(serverLog, /Done \(\d/, { exited: () => (isGone(server) ? `exit code ${server.exitCode ?? server.signalCode}` : null), timeoutMs: 10 * 60e3, name: 'server' });
 
+    if (stopped) return await stopped;
     log('4/4 starting the game');
     const options = path.join(CLIENT, 'options.txt');
     if (!fs.existsSync(options)) fs.writeFileSync(options, `onboardAccessibility:false\ntutorialStep:none\nlang:${opts.lang || 'fr_fr'}\n`);

@@ -8,6 +8,6 @@ give @s arffornia:seed_core 30
 give @s arffornia:drive_core 4
 give @s arffornia:osmium_lattice 4
 give @s arffornia:charged_lens 2
-tag @s add objectifs
-schedule function demo:objectif_0 1s
-tellraw @s {"text":"Kit 3 : le Noyau. Cinq objectifs sont validés pour toi.","color":"gold"}
+tag @s add demo_goals
+schedule function demo:goal_0 1s
+tellraw @s {"text":"Kit 3 : le Noyau. Les objectifs du palier sont validés pour toi.","color":"gold"}

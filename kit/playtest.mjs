@@ -5,6 +5,8 @@
 //        take a slot for these PRs (website: pr1-pr3.arffornia.com; pack: test.arffornia.com:25566),
 //        wait until it answers, print the URL and the 10-minute checklist
 //   playtest up main [--ttl 24h] [--no-wait]              start the test server on main + edge (no PR)
+//   playtest evenings <pack commit> <mod release> [--ttl 14d] [--backed-up] [--dry-run]
+//        the test server for a few friends: the demo pack, a frozen version, a world that is kept
 //   playtest up <pr> --local [--light|--full] [--no-api] [--no-op] [--software-gl] [--dry-run]   on this machine;
 //        light: website API on seed data (--no-api), you are op (--no-op), host GPU (--software-gl: llvmpipe)
 //   playtest demo [start] [--name Pionnier] [--lang fr_fr]   the private demo pack on this machine, for one player (Linux)
@@ -12,7 +14,7 @@
 //   playtest demo reset | demo console <command>         back to a first join; run a server command
 //   playtest status [--json] [--no-probe]                 slots, who holds them, expiry, health
 //   playtest extend <slot> [24h]                          push the expiry back (7 days at most)
-//   playtest down <slot|pr> [--via-pr] | down --local    free a slot, or stop the local environment
+//   playtest down <slot|pr> [--via-pr] [--force] | down --local    free a slot, or stop the local environment
 //   playtest checklist <pr...>                            the checklist rows for these PRs
 //   playtest card [--session A,B] [--out file] [--offline] the review-stack Playtest card (JSON)
 //   playtest guide <pr> [--out file]                     the generated test guide for one PR
@@ -23,7 +25,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { SLOTS, PLAYTEST_REPO, ENVS_BRANCH, kindOf, parseRef, parseDuration, MAIN_REF, buildEnv, validateEnv, pickSlot, extendEnv, serializeEnv, DEFAULT_TTL_MS } from './lib/slots.mjs';
+import { SLOTS, PLAYTEST_REPO, ENVS_BRANCH, kindOf, parseRef, parseDuration, MAIN_REF, buildEnv, validateEnv, pickSlot, extendEnv, serializeEnv, buildEveningsEnv, isEvenings, isExpired, DEFAULT_TTL_MS } from './lib/slots.mjs';
 import { makeGh, makeStore } from './lib/github.mjs';
 import * as health from './lib/health.mjs';
 import { checklistText, buildCard, loadSessions } from './lib/card.mjs';
@@ -34,7 +36,7 @@ import { demo } from './lib/demo.mjs';
 export class UsageError extends Error {}
 const fail = (m) => { throw new UsageError(m); };
 
-const FLAGS = ['local', 'light', 'full', 'no-api', 'no-op', 'software-gl', 'dry-run', 'via-pr', 'no-wait', 'no-open', 'force', 'json', 'no-probe', 'post', 'offline'];
+const FLAGS = ['local', 'light', 'full', 'no-api', 'no-op', 'software-gl', 'dry-run', 'via-pr', 'no-wait', 'no-open', 'force', 'json', 'no-probe', 'post', 'offline', 'backed-up'];
 export function parseArgs(argv) {
   const pos = []; const opts = {};
   for (let i = 0; i < argv.length; i++) {
@@ -81,6 +83,37 @@ async function upMain(opts, ctx) {
     log(r.ok ? `${slot} is up (${r.detail}).` : `${slot} is not answering yet (${r.detail}). Check again with: playtest status`);
   }
   return { slot, env };
+}
+
+// ------------------------------------------------------------------ the five evenings
+// Starts them, or changes their version. Going back is the same command with the old versions.
+function evenings([pack, modTag], opts, ctx) {
+  if (!pack || !modTag) fail('playtest evenings <Provisioning commit, 40 characters> <mod release, v1.2.3>');
+  const env = buildEveningsEnv({ provisioningRef: pack, modTag, requestedBy: ctx.login(), now: ctx.now(), ttlMs: parseDuration(opts.ttl || '14d') });
+  const errs = validateEnv('envs/slot.yaml', env, ctx.now());
+  if (errs.length) fail(`refusing to write an invalid env file:\n  - ${errs.join('\n  - ')}`);
+
+  const release = ctx.gh.release('Arffornia/Arffornia_Mods', modTag);
+  if (!release || !(release.assets || []).some((a) => a.name === 'arffornia.jar')) fail(`Arffornia_Mods has no release ${modTag} with arffornia.jar`);
+  const isDemoPack = ctx.gh.fileExists('Arffornia/Arffornia_Provisioning', 'config/demo-server/modList.json', pack);
+  if (!isDemoPack) fail(`Arffornia_Provisioning has no demo pack at ${pack}`);
+
+  const file = ctx.store.list().slot;
+  const held = file?.env;
+  if (held && !isEvenings(held) && !isExpired(held, ctx.now())) fail(`the test server is held by ${held.prsText} until ${held.expires}. Free it with: playtest down slot`);
+  const isUpdate = isEvenings(held) && (held.provisioningRef !== pack || held.modTag !== modTag);
+  if (isUpdate && !opts['backed-up']) {
+    fail(`the friends' world runs ${held.modTag} + ${held.provisioningRef}.\nBack it up first (infra, docs/runbooks/arffornia-five-evenings.md), then run this again with --backed-up.`);
+  }
+  if (opts['dry-run']) {
+    ctx.log(`would write envs/slot.yaml on ${PLAYTEST_REPO}@${ENVS_BRANCH}:`);
+    ctx.log(serializeEnv(env));
+    return { env, dryRun: true };
+  }
+  const res = ctx.store.put('slot', env, file?.sha || null, `playtest: ${env.prsText}`, { viaPr: !!opts['via-pr'] });
+  ctx.log(res.pr ? `opened ${res.pr}: merge it (merge commit) to apply it.` : `${env.prsText}, until ${env.expires}: ${SLOTS.slot.server}`);
+  if (isUpdate) ctx.log(`To go back: playtest evenings ${held.provisioningRef} ${held.modTag} --backed-up, then restore the backup.`);
+  return { env, pr: res.pr };
 }
 
 async function up(refs, opts, ctx) {
@@ -237,6 +270,7 @@ function down(pos, opts, ctx) {
   const slot = slotOf(arg, files);
   const f = files[slot];
   if (!f) { ctx.log(`${slot} is already free.`); return null; }
+  if (isEvenings(f.env) && !opts.force) fail('friends are playing on this server: --force stops it. Their world and its backups stay.');
   const res = ctx.store.remove(slot, f.sha, `playtest: down ${slot} (${f.env?.prsText || 'unreadable file'})`, { viaPr: !!opts['via-pr'] });
   ctx.log(res.pr ? `opened ${res.pr}: merge it to free ${slot}.` : `${slot} is free. Argo CD removes the environment within a few minutes.`);
   return slot;
@@ -285,6 +319,7 @@ export async function run(argv, ctx = defaultCtx()) {
   const { pos, opts } = parseArgs(rest);
   switch (cmd) {
     case 'up': return up(pos, opts, ctx);
+    case 'evenings': return evenings(pos, opts, ctx);
     case 'demo': return demo(pos, opts, ctx.log);
     case 'status': return status(opts, ctx);
     case 'extend': return extend(pos, opts, ctx);
@@ -311,7 +346,7 @@ export async function run(argv, ctx = defaultCtx()) {
     }
     case 'report': return report(parseRef(pos[0]), opts, ctx);
     default: {
-      const help = fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 19).map((l) => l.replace(/^\/\/ ?/, '')).join('\n');
+      const help = fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 21).map((l) => l.replace(/^\/\/ ?/, '')).join('\n');
       ctx.log(help);
       if (cmd && !['help', '--help', '-h'].includes(cmd)) throw new UsageError(`unknown command "${cmd}"`);
       return null;

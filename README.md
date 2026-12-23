@@ -89,6 +89,33 @@ The one thing written in code is the block layout of a formed Smelter (`SMELTER`
 Launcher PRs have no slot: `playtest up` prints where to download their beta artifact
 (`launcher-pr-<n>`). Fork PRs are never deployed.
 
+### Five evenings with friends
+
+`playtest evenings` gives the test server to a few friends for several evenings: the demo pack, the same version every
+evening, and a world that is kept and saved each night. Every other command still starts a throwaway world.
+
+```sh
+PACK=<full commit of Arffornia_Provisioning>            # git ls-remote https://github.com/Arffornia/Arffornia_Provisioning main
+playtest evenings $PACK v1.1.0 --dry-run                # shows envs/slot.yaml, writes nothing
+playtest evenings $PACK v1.1.0                          # evening 1, for 14 days (--ttl, 21 days at most)
+playtest evenings $PACK v1.1.1 --backed-up              # an update, after a backup; it prints the command to go back
+playtest down slot --force                              # the end: the server stops, the world and the backups stay
+```
+
+The file it writes on the `envs` branch differs from a test by `world`, a commit and a release:
+
+```yaml
+world: "evenings"
+provisioningRef: "<40-character commit>"
+modTag: "v1.1.0"
+```
+
+- **Only a release of the mod is accepted.** `edge` is rebuilt at each merge and `pr-<n>` is deleted with its PR.
+- **While it runs, `up` and `down` refuse the test server.** Mods and Provisioning PRs wait or use `--local`.
+- **When it expires**, the server stops like any slot. The world stays: the same command brings it back.
+- The website is not frozen by this file. Backup, update, going back and the website:
+  [runbook](https://github.com/TheGostsniperfr/infra/blob/main/docs/runbooks/arffornia-five-evenings.md).
+
 ### What `up` does
 
 1. Checks every PR: open, from this repository, CI green on the head, and what the slot pulls
@@ -126,7 +153,7 @@ write anything else, and the reaper removes anything else it finds.
 
 ### Expiry, night, cluster off
 
-- **TTL:** 48 h by default (`--ttl`), extendable with `playtest extend`, 7 days at most.
+- **TTL:** 48 h by default (`--ttl`), extendable with `playtest extend`, 7 days at most (five evenings: 14 and 21 days).
 - **Reaper:** `.github/workflows/reap.yml` runs every 3 hours. It deletes the files that
   expired, whose PR is closed or merged, or that are invalid. Argo CD then removes the
   environment.

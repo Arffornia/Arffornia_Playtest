@@ -19,6 +19,14 @@ export const STAGING_URL = 'https://staging.arffornia.com/';
 export const DEFAULT_TTL_MS = 48 * 3600e3;
 export const MAX_TTL_MS = 7 * 24 * 3600e3;
 
+// `world: evenings` in the pack slot's file: the demo pack on a world that is kept, for a few
+// friends over several evenings (infra, docs/runbooks/arffornia-five-evenings.md). Without the key
+// the world is thrown away at every start.
+export const EVENINGS = 'evenings';
+export const EVENINGS_MAX_TTL_MS = 21 * 24 * 3600e3;
+export const isEvenings = (env) => env?.world === EVENINGS;
+const maxTtl = (env) => (isEvenings(env) ? EVENINGS_MAX_TTL_MS : MAX_TTL_MS);
+
 // Which slot kind a repository's PRs use. Launcher PRs have no slot: they are beta artifacts.
 const KINDS = {
   'arffornia/arffornia_website': 'website',
@@ -47,7 +55,7 @@ export function parseDuration(s) {
 const iso = (ms) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z');
 
 // ------------------------------------------------------------------ env file (de)serialisation
-const ORDER = ['slot', 'kind', 'prs', 'prsText', 'head', 'pr', 'imageTag', 'provisioningRef', 'modTag', 'requestedBy', 'requested', 'expires'];
+const ORDER = ['slot', 'kind', 'world', 'prs', 'prsText', 'head', 'pr', 'imageTag', 'provisioningRef', 'modTag', 'requestedBy', 'requested', 'expires'];
 const HEADER = [
   '# Written by `playtest up` (https://github.com/Arffornia/Arffornia_Playtest). One file per slot.',
   '# Argo CD deploys it (TheGostsniperfr/infra, ApplicationSets playtest-*); the reaper removes it',
@@ -104,6 +112,21 @@ export function buildEnv({ slot, prs, requestedBy, now, ttlMs = DEFAULT_TTL_MS }
   return env;
 }
 
+export function buildEveningsEnv({ provisioningRef, modTag, requestedBy, now, ttlMs }) {
+  return {
+    slot: 'slot',
+    kind: 'pack',
+    world: EVENINGS,
+    prs: [MAIN_REF],
+    prsText: `five evenings ${modTag} + ${provisioningRef.slice(0, 7)}`,
+    provisioningRef,
+    modTag,
+    requestedBy,
+    requested: iso(now),
+    expires: iso(now + Math.min(ttlMs, EVENINGS_MAX_TTL_MS)),
+  };
+}
+
 // Errors (strings) for an env file named `envs/<file>.yaml`. Empty means valid.
 export function validateEnv(file, env, now = Date.now()) {
   const errs = [];
@@ -133,13 +156,20 @@ export function validateEnv(file, env, now = Date.now()) {
     if (!r || env.pr !== r[1]) errs.push('pr must be the PR number');
     if (env.imageTag !== `pr-${env.pr}-${String(env.head || '').slice(0, 7)}`) errs.push('imageTag must be pr-<n>-<sha7>');
   } else {
-    if (!(env.provisioningRef === 'refs/heads/main' || SHA.test(env.provisioningRef || ''))) errs.push('provisioningRef must be refs/heads/main or a commit SHA');
-    if (!/^(edge|pr-\d+)$/.test(env.modTag || '')) errs.push('modTag must be edge or pr-<n>');
+    if (isEvenings(env)) {
+      // `edge` moves at each merge and `pr-<n>` is deleted with its PR: only a release stays the same.
+      if (!SHA.test(env.provisioningRef || '')) errs.push('provisioningRef must be a commit SHA: the five evenings run a frozen version');
+      if (!/^v\d+\.\d+\.\d+$/.test(env.modTag || '')) errs.push('modTag must be a release (v1.2.3): the five evenings run a frozen version');
+    } else {
+      if (!(env.provisioningRef === 'refs/heads/main' || SHA.test(env.provisioningRef || ''))) errs.push('provisioningRef must be refs/heads/main or a commit SHA');
+      if (!/^(edge|pr-\d+)$/.test(env.modTag || '')) errs.push('modTag must be edge or pr-<n>');
+    }
   }
+  if ('world' in env && !(isEvenings(env) && def.kind === 'pack')) errs.push(`world can only be "${EVENINGS}", on the pack slot`);
   if (!/^[\w-]+$/.test(env.requestedBy || '')) errs.push('requestedBy must be a GitHub login');
   const req = Date.parse(env.requested), exp = Date.parse(env.expires);
   if (Number.isNaN(req) || Number.isNaN(exp)) errs.push('requested and expires must be ISO dates');
-  else if (exp - now > MAX_TTL_MS + 60e3) errs.push('expires is more than 7 days away');
+  else if (exp - now > maxTtl(env) + 60e3) errs.push(`expires is more than ${maxTtl(env) / 86400e3} days away`);
   return errs;
 }
 
@@ -149,7 +179,7 @@ export const isExpired = (env, now) => Date.parse(env.expires) <= now;
 // `held` maps slot -> env for the files that exist. A slot is free when it has no file, its
 // file has expired, or it already holds exactly these PRs (then `up` refreshes it).
 export function pickSlot({ kind, asked, held, prs, now }) {
-  const samePrs = (env) => env && [...env.prs].sort().join() === prs.map((p) => p.ref).sort().join();
+  const samePrs = (env) => env && !isEvenings(env) && [...env.prs].sort().join() === prs.map((p) => p.ref).sort().join();
   const free = (s) => !held[s] || isExpired(held[s], now) || samePrs(held[s]);
   if (asked) {
     if (!SLOTS[asked]) throw new Error(`unknown slot "${asked}"`);
@@ -170,6 +200,6 @@ export function pickSlot({ kind, asked, held, prs, now }) {
 
 export function extendEnv(env, ms, now) {
   const from = Math.max(now, Date.parse(env.expires));
-  const cap = now + MAX_TTL_MS;
+  const cap = now + maxTtl(env);
   return { ...env, expires: iso(Math.min(from + ms, cap)) };
 }

@@ -39,6 +39,10 @@ function fakeGitHub() {
       if (!r) throw new GhError('Not Found (HTTP 404)', 404);
       return r;
     }
+    if ((m = /^repos\/Arffornia\/Arffornia_Provisioning\/contents\/config\/demo-server\/modList\.json$/.exec(p))) {
+      if (path.endsWith(`ref=${sha('0')}`)) throw new GhError('Not Found (HTTP 404)', 404);
+      return { sha: 'x' };
+    }
     if ((m = /^repos\/([^/]+\/[^/]+)\/issues\/(\d+)\/comments$/.exec(p)) && method === 'POST') return { id: 1 };
     if (!p.startsWith(`repos/${PT}/`)) throw new GhError(`unexpected ${method} ${path}`, 500);
     const rest = p.slice(`repos/${PT}/`.length);
@@ -314,6 +318,68 @@ test('up main does not take a slot held by a pack PR', async () => {
 });
 
 // ------------------------------------------------------------------ format, card
+const M = 'Arffornia/Arffornia_Mods';
+async function startedEvenings() {
+  const fake = fakeGitHub();
+  for (const tag of ['v1.1.0', 'v1.1.1', 'pr-9']) fake.releases[`${M}@${tag}`] = { assets: [{ name: 'arffornia.jar' }] };
+  const c = ctxFor(fake);
+  await run(['evenings', sha('a'), 'v1.1.0'], c);
+  return { fake, c };
+}
+
+test('evenings freezes the demo pack and a mod release, and the reaper keeps it', async () => {
+  const { fake, c } = await startedEvenings();
+
+  const env = envOf(fake, 'slot');
+  assert.deepEqual([env.world, env.provisioningRef, env.modTag], ['evenings', sha('a'), 'v1.1.0']);
+  assert.equal(reap({ gh: c.gh, store: c.store, now: NOW + 13 * 86400e3, log: () => {} }).freed.length, 0);
+});
+
+test('evenings refuses a version that can move, disappear or is not there', async () => {
+  const { c } = await startedEvenings();
+
+  for (const args of [['refs/heads/main', 'v1.1.0'], [sha('a'), 'edge'], [sha('a'), 'pr-9'], [sha('a'), 'v9.9.9'], [sha('0'), 'v1.1.0'], []]) {
+    await assert.rejects(run(['evenings', ...args, '--backed-up'], c), undefined, args.join(' '));
+  }
+});
+
+test('evenings changes the version only once a backup is confirmed', async () => {
+  const { fake, c } = await startedEvenings();
+
+  await assert.rejects(run(['evenings', sha('a'), 'v1.1.1'], c), /Back it up first/);
+  assert.equal(envOf(fake, 'slot').modTag, 'v1.1.0');
+  await run(['evenings', sha('a'), 'v1.1.1', '--backed-up'], c);
+  assert.equal(envOf(fake, 'slot').modTag, 'v1.1.1');
+});
+
+test('no automated test takes or stops the server while friends hold it', async () => {
+  const { fake, c } = await startedEvenings();
+  fake.addPr(M, 9);
+
+  await assert.rejects(run(['up', 'main', '--no-wait'], c), /held by five evenings/);
+  await assert.rejects(run(['up', `${M}#9`, '--no-wait'], c), /every pack slot is taken/);
+  await assert.rejects(run(['down', 'slot'], c), /friends are playing/);
+  await run(['down', 'slot', '--force'], c);
+  assert.equal(fake.branches.envs['envs/slot.yaml'], undefined);
+});
+
+test('evenings does not take the server from a test', async () => {
+  const fake = fakeGitHub();
+  fake.releases[`${M}@v1.1.0`] = { assets: [{ name: 'arffornia.jar' }] };
+  const c = ctxFor(fake);
+  await run(['up', 'main', '--no-wait'], c);
+
+  await assert.rejects(run(['evenings', sha('a'), 'v1.1.0'], c), /held by main \+ edge/);
+});
+
+test('world is refused anywhere but on the pack slot, and only as evenings', () => {
+  const pack = buildEnv({ slot: 'slot', prs: [], requestedBy: 'x', now: NOW });
+  const site = buildEnv({ slot: 'pr1', prs: [{ ...parseRef(`${W}#1`), head: sha('a') }], requestedBy: 'x', now: NOW });
+
+  assert.match(validateEnv('slot.yaml', { ...pack, world: 'kept' }, NOW).join(), /world can only be/);
+  assert.match(validateEnv('pr1.yaml', { ...site, world: 'evenings' }, NOW).join(), /world can only be/);
+});
+
 test('env files round-trip and reject values that could inject into a template', () => {
   const env = buildEnv({ slot: 'pr2', prs: [{ ...parseRef(`${W}#115`), head: sha('f') }], requestedBy: 'TheGostsniperfr', now: NOW });
   assert.deepEqual(parseEnv(serializeEnv(env)), env);

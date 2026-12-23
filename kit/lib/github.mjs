@@ -44,6 +44,9 @@ export function makeGh(transport = ghTransport) {
     release: (slug, tag) => {
       try { return api('GET', `repos/${slug}/releases/tags/${encodeURIComponent(tag)}`); } catch (e) { if (e.status === 404) return null; throw e; }
     },
+    fileExists: (slug, file, ref) => {
+      try { api('GET', `repos/${slug}/contents/${file}?ref=${ref}`); return true; } catch (e) { if ([404, 422].includes(e.status)) return false; throw e; }
+    },
     login: () => api('GET', 'user').login,
   };
 }

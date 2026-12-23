@@ -5,7 +5,7 @@
 //        take a slot for these PRs (website: pr1-pr3.arffornia.com; pack: test.arffornia.com:25566),
 //        wait until it answers, print the URL and the 10-minute checklist
 //   playtest up main [--ttl 24h] [--no-wait]              start the test server on main + edge (no PR)
-//   playtest evenings <pack commit> <mod release> [--ttl 14d] [--backed-up] [--dry-run]
+//   playtest evenings <pack commit> <mod release> [--ttl 14d] [--first-start|--backed-up] [--dry-run]
 //        the test server for a few friends: the demo pack, a frozen version, a world that is kept
 //   playtest up <pr> --local [--light|--full] [--no-api] [--no-op] [--software-gl] [--dry-run]   on this machine;
 //        light: website API on seed data (--no-api), you are op (--no-op), host GPU (--software-gl: llvmpipe)
@@ -36,7 +36,7 @@ import { demo } from './lib/demo.mjs';
 export class UsageError extends Error {}
 const fail = (m) => { throw new UsageError(m); };
 
-const FLAGS = ['local', 'light', 'full', 'no-api', 'no-op', 'software-gl', 'dry-run', 'via-pr', 'no-wait', 'no-open', 'force', 'json', 'no-probe', 'post', 'offline', 'backed-up'];
+const FLAGS = ['local', 'light', 'full', 'no-api', 'no-op', 'software-gl', 'dry-run', 'via-pr', 'no-wait', 'no-open', 'force', 'json', 'no-probe', 'post', 'offline', 'backed-up', 'first-start'];
 export function parseArgs(argv) {
   const pos = []; const opts = {};
   for (let i = 0; i < argv.length; i++) {
@@ -89,7 +89,11 @@ async function upMain(opts, ctx) {
 // Starts them, or changes their version. Going back is the same command with the old versions.
 function evenings([pack, modTag], opts, ctx) {
   if (!pack || !modTag) fail('playtest evenings <Provisioning commit, 40 characters> <mod release, v1.2.3>');
-  const env = buildEveningsEnv({ provisioningRef: pack, modTag, requestedBy: ctx.login(), now: ctx.now(), ttlMs: parseDuration(opts.ttl || '14d') });
+  const file = ctx.store.list().slot;
+  const held = file?.env;
+  const asked = parseDuration(opts.ttl || '14d');
+  const ttlMs = isEvenings(held) && !opts.ttl ? Math.max(asked, Date.parse(held.expires) - ctx.now()) : asked;
+  const env = buildEveningsEnv({ provisioningRef: pack, modTag, requestedBy: ctx.login(), now: ctx.now(), ttlMs });
   const errs = validateEnv('envs/slot.yaml', env, ctx.now());
   if (errs.length) fail(`refusing to write an invalid env file:\n  - ${errs.join('\n  - ')}`);
 
@@ -98,12 +102,13 @@ function evenings([pack, modTag], opts, ctx) {
   const isDemoPack = ctx.gh.fileExists('Arffornia/Arffornia_Provisioning', 'config/demo-server/modList.json', pack);
   if (!isDemoPack) fail(`Arffornia_Provisioning has no demo pack at ${pack}`);
 
-  const file = ctx.store.list().slot;
-  const held = file?.env;
   if (held && !isEvenings(held) && !isExpired(held, ctx.now())) fail(`the test server is held by ${held.prsText} until ${held.expires}. Free it with: playtest down slot`);
   const isUpdate = isEvenings(held) && (held.provisioningRef !== pack || held.modTag !== modTag);
   if (isUpdate && !opts['backed-up']) {
     fail(`the friends' world runs ${held.modTag} + ${held.provisioningRef}.\nBack it up first (infra, docs/runbooks/arffornia-five-evenings.md), then run this again with --backed-up.`);
+  }
+  if (!isEvenings(held) && !opts['first-start'] && !opts['backed-up']) {
+    fail(`the slot is free, so nothing says which version the friends' world last ran.\nNo world yet: --first-start. Otherwise start the version of its newest backup, with --backed-up (infra, docs/runbooks/arffornia-five-evenings.md).`);
   }
   if (opts['dry-run']) {
     ctx.log(`would write envs/slot.yaml on ${PLAYTEST_REPO}@${ENVS_BRANCH}:`);

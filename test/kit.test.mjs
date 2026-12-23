@@ -323,7 +323,7 @@ async function startedEvenings() {
   const fake = fakeGitHub();
   for (const tag of ['v1.1.0', 'v1.1.1', 'pr-9']) fake.releases[`${M}@${tag}`] = { assets: [{ name: 'arffornia.jar' }] };
   const c = ctxFor(fake);
-  await run(['evenings', sha('a'), 'v1.1.0'], c);
+  await run(['evenings', sha('a'), 'v1.1.0', '--first-start'], c);
   return { fake, c };
 }
 
@@ -363,13 +363,64 @@ test('no automated test takes or stops the server while friends hold it', async 
   assert.equal(fake.branches.envs['envs/slot.yaml'], undefined);
 });
 
+test('evenings asks about the kept world when no slot file tells its version', async () => {
+  const { fake, c } = await startedEvenings();
+  await run(['down', 'slot', '--force'], c);
+
+  await assert.rejects(run(['evenings', sha('a'), 'v1.1.1'], c), /--first-start/);
+  assert.equal(fake.branches.envs['envs/slot.yaml'], undefined);
+  await run(['evenings', sha('a'), 'v1.1.1', '--backed-up'], c);
+  assert.equal(envOf(fake, 'slot').modTag, 'v1.1.1');
+});
+
+test('evenings still wants a backup when an expired file is there, --first-start or not', async () => {
+  const { c } = await startedEvenings();
+  c.now = () => NOW + 15 * 86400e3;
+
+  await assert.rejects(run(['evenings', sha('a'), 'v1.1.1', '--first-start'], c), /Back it up first/);
+});
+
+test('an update without --ttl never shortens the booking', async () => {
+  const { fake, c } = await startedEvenings();
+  await run(['evenings', sha('a'), 'v1.1.0', '--ttl', '21d'], c);
+  const booked = envOf(fake, 'slot').expires;
+
+  await run(['evenings', sha('a'), 'v1.1.1', '--backed-up'], c);
+  assert.equal(envOf(fake, 'slot').expires, booked);
+  await run(['evenings', sha('a'), 'v1.1.1', '--ttl', '2d'], c);
+  assert.equal(Date.parse(envOf(fake, 'slot').expires), NOW + 2 * 86400e3);
+});
+
+test('an evenings file is never taken for a plain main test, even by an older kit', async () => {
+  const { fake } = await startedEvenings();
+  const env = envOf(fake, 'slot');
+
+  assert.notDeepEqual(env.prs, ['main']);
+  assert.match(validateEnv('slot.yaml', { ...env, prs: ['main'] }, NOW).join(), /prs/);
+  const main = buildEnv({ slot: 'slot', prs: [], requestedBy: 'x', now: NOW });
+  assert.match(validateEnv('slot.yaml', { ...main, prs: env.prs }, NOW).join(), /bad PR/);
+});
+
+test('an env file reads the same here and in a YAML parser, or is refused', () => {
+  const good = 'slot: "slot"\nmodTag: "v1.1.0"\n';
+  assert.equal(parseEnv(good).modTag, 'v1.1.0');
+
+  for (const [name, text] of Object.entries({
+    'indented key': 'modTag: pr-9\n  modTag: "v1.1.0"\n',
+    'key given twice': 'modTag: pr-9\nmodTag: "v1.1.0"\n',
+    'carriage return': '# note\rmodTag: pr-9\n',
+    'unicode line break': '# note\u2028modTag: pr-9\n',
+    tab: 'modTag:\t"v1.1.0"\n',
+  })) assert.throws(() => parseEnv(text), undefined, name);
+});
+
 test('evenings does not take the server from a test', async () => {
   const fake = fakeGitHub();
   fake.releases[`${M}@v1.1.0`] = { assets: [{ name: 'arffornia.jar' }] };
   const c = ctxFor(fake);
   await run(['up', 'main', '--no-wait'], c);
 
-  await assert.rejects(run(['evenings', sha('a'), 'v1.1.0'], c), /held by main \+ edge/);
+  await assert.rejects(run(['evenings', sha('a'), 'v1.1.0', '--first-start'], c), /held by main \+ edge/);
 });
 
 test('world is refused anywhere but on the pack slot, and only as evenings', () => {

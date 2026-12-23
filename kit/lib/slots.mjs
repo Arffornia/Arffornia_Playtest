@@ -67,13 +67,17 @@ export function serializeEnv(env) {
   return `${[...HEADER, ...keys.map((k) => `${k}: ${JSON.stringify(env[k])}`)].join('\n')}\n`;
 }
 
+// Refuses whatever a YAML parser could read differently: Argo CD reads the same file with one.
 export function parseEnv(text) {
   const env = {};
+  if (/[^\x20-\x7e\n]/.test(text)) throw new Error('only printable ASCII is allowed');
   for (const raw of String(text).split('\n')) {
-    const line = raw.trim();
+    const line = raw.trimEnd();
+    if (line.startsWith(' ')) throw new Error(`indented line: ${line.trim()}`);
     if (!line || line.startsWith('#')) continue;
     const m = /^([A-Za-z][\w]*):\s*(.*)$/.exec(line);
     if (!m) throw new Error(`unreadable line: ${line}`);
+    if (m[1] in env) throw new Error(`${m[1]} is there twice`);
     const v = m[2].trim();
     if (v.startsWith('"') || v.startsWith('[')) env[m[1]] = JSON.parse(v);
     else env[m[1]] = v.replace(/\s+#.*$/, '');
@@ -117,7 +121,8 @@ export function buildEveningsEnv({ provisioningRef, modTag, requestedBy, now, tt
     slot: 'slot',
     kind: 'pack',
     world: EVENINGS,
-    prs: [MAIN_REF],
+    // Not MAIN_REF: `up main` refreshes a slot that holds `main`.
+    prs: [EVENINGS],
     prsText: `five evenings ${modTag} + ${provisioningRef.slice(0, 7)}`,
     provisioningRef,
     modTag,
@@ -141,8 +146,9 @@ export function validateEnv(file, env, now = Date.now()) {
   const prs = [].concat(env.prs || []);
   if (!prs.length) errs.push('prs is empty');
   const repos = [];
-  const isMain = def.kind === 'pack' && prs.length === 1 && prs[0] === MAIN_REF;
-  for (const p of isMain ? [] : prs) {
+  const noPr = def.kind === 'pack' && prs.length === 1 && prs[0] === (isEvenings(env) ? EVENINGS : MAIN_REF);
+  if (isEvenings(env) && !noPr) errs.push(`prs must be ["${EVENINGS}"]: the five evenings run no PR`);
+  for (const p of noPr ? [] : prs) {
     let r;
     try { r = parseRef(p); } catch { errs.push(`bad PR "${p}"`); continue; }
     if (!(ALLOWED[def.kind] || []).includes(r.slug.toLowerCase())) errs.push(`${p}: this repo has no ${def.kind} slot`);
@@ -157,7 +163,8 @@ export function validateEnv(file, env, now = Date.now()) {
     if (env.imageTag !== `pr-${env.pr}-${String(env.head || '').slice(0, 7)}`) errs.push('imageTag must be pr-<n>-<sha7>');
   } else {
     if (isEvenings(env)) {
-      // `edge` moves at each merge and `pr-<n>` is deleted with its PR: only a release stays the same.
+      // `edge` moves at each merge and `pr-<n>` is deleted with its PR. A release stays, but its jar can
+      // still be replaced by hand on GitHub, and nothing here checks that: publish a new release instead.
       if (!SHA.test(env.provisioningRef || '')) errs.push('provisioningRef must be a commit SHA: the five evenings run a frozen version');
       if (!/^v\d+\.\d+\.\d+$/.test(env.modTag || '')) errs.push('modTag must be a release (v1.2.3): the five evenings run a frozen version');
     } else {

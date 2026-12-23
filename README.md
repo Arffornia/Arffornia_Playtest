@@ -96,8 +96,8 @@ evening, and a world that is kept and saved each night. Every other command stil
 
 ```sh
 PACK=<full commit of Arffornia_Provisioning>            # git ls-remote https://github.com/Arffornia/Arffornia_Provisioning main
-playtest evenings $PACK v1.1.0 --dry-run                # shows envs/slot.yaml, writes nothing
-playtest evenings $PACK v1.1.0                          # evening 1, for 14 days (--ttl, 21 days at most)
+playtest evenings $PACK v1.1.0 --first-start --dry-run  # shows envs/slot.yaml, writes nothing
+playtest evenings $PACK v1.1.0 --first-start            # evening 1, no world yet, for 14 days (--ttl, 21 days at most)
 playtest evenings $PACK v1.1.1 --backed-up              # an update, after a backup; it prints the command to go back
 playtest down slot --force                              # the end: the server stops, the world and the backups stay
 ```
@@ -111,8 +111,11 @@ modTag: "v1.1.0"
 ```
 
 - **Only a release of the mod is accepted.** `edge` is rebuilt at each merge and `pr-<n>` is deleted with its PR.
+  Never replace the jar of a release by hand during the evenings: nothing checks it. Publish a new release.
+- **An update keeps the end date**, unless `--ttl` gives another one.
 - **While it runs, `up` and `down` refuse the test server.** Mods and Provisioning PRs wait or use `--local`.
-- **When it expires**, the server stops like any slot. The world stays: the same command brings it back.
+- **When it expires**, the server stops like any slot. The world stays: the same command with
+  `--backed-up` brings it back. The slot file is gone by then, so the command cannot check the version for you.
 - The website is not frozen by this file. Backup, update, going back and the website:
   [runbook](https://github.com/TheGostsniperfr/infra/blob/main/docs/runbooks/arffornia-five-evenings.md).
 

@@ -6,7 +6,8 @@ import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HOME, startApi, stopApi, setToml, tail, waitForLog, API_BASE, API_COMPOSE, DEMO_LOCK, readLock } from './local.mjs';
+import { PLAYER as VISITOR, visitFunctions, visitWorldFiles } from './visit.mjs';
+import { HOME, offlineUuid, startApi, stopApi, setToml, tail, waitForLog, API_BASE, API_COMPOSE, DEMO_LOCK, readLock } from './local.mjs';
 
 const KIT = fileURLToPath(new URL('../demo/', import.meta.url));
 export const PINS = JSON.parse(fs.readFileSync(path.join(KIT, 'pins.json'), 'utf8'));
@@ -92,8 +93,8 @@ async function installServer(log) {
   return args;
 }
 
-export const serverProperties = (rconPassword) => `${[
-  'online-mode=false', 'server-ip=127.0.0.1', 'server-port=25565', 'level-type=minecraft\\:flat', 'generate-structures=false', 'difficulty=easy',
+export const serverProperties = (rconPassword, world = 'world') => `${[
+  'online-mode=false', 'server-ip=127.0.0.1', 'server-port=25565', `level-name=${world}`, 'level-type=minecraft\\:flat', 'generate-structures=false', 'difficulty=easy',
   'spawn-protection=0', 'view-distance=10', 'max-players=2', 'motd=Arffornia demo', 'function-permission-level=4',
   'enable-rcon=true', `rcon.port=${RCON_PORT}`, `rcon.password=${rconPassword}`, 'max-tick-time=-1',
 ].join('\n')}\n`;
@@ -156,7 +157,16 @@ export function goalFunctions(ids) {
 // normally delivered for real by then; completing it again changes nothing.
 export const stageOneGoals = (model) => model.milestones.filter((m) => m.stage === 1).map((m) => m.key).slice(0, -1);
 
-async function startWebsite(log) {
+// The visitor's progression on the website, back to a first join; the visit's Elevator and machines are linked to it.
+export const visitorScript = (name, uuid) => `$u = App\\Models\\User::where('uuid', '${uuid}')->first() ?? app(App\\Services\\UserService::class)->createUser('${name}', '${uuid}'); echo 'progression='.app(App\\Services\\ProgressionService::class)->resetProgression($u->fresh(), 'playtest')['progression_id'];`;
+
+const elevatorLayout = () => {
+  const dir = path.join(ROOT, 'cache');
+  execFileSync('jar', ['xf', path.join(SERVER, 'mods', 'arffornia.jar'), 'arffornia/elevator/layout.txt'], { cwd: dir });
+  return fs.readFileSync(path.join(dir, 'arffornia/elevator/layout.txt'), 'utf8');
+};
+
+async function startWebsite(log, { world, isVisit }) {
   const envFile = path.join(ROOT, 'api', 'api.env');
   await startApi({ runDir: SERVER, envFile, timeoutMin: 10 }, { log, run: compose });
   setToml(path.join(SERVER, 'config', 'arffornia-server.toml'), 'admin', { allowAccountReset: 'true' });
@@ -175,8 +185,23 @@ async function startWebsite(log) {
   }
   const keys = stageOneGoals(JSON.parse(fs.readFileSync(path.join(KIT, 'model.json'), 'utf8')));
   const ids = keys.map((key) => psql(`select id from milestones where key = '${key}'`));
-  const functions = path.join(SERVER, 'world/datapacks/demo/data/demo/function');
-  for (const [name, text] of Object.entries(goalFunctions(ids))) fs.writeFileSync(path.join(functions, `${name}.mcfunction`), text);
+  const functions = path.join(SERVER, world, 'datapacks/demo/data/demo/function');
+  const generated = goalFunctions(ids);
+  if (isVisit) {
+    const visit = JSON.parse(fs.readFileSync(path.join(KIT, 'visit.json'), 'utf8'));
+    const uuid = offlineUuid(VISITOR);
+    const answer = compose([...file, 'exec', '-T', 'app', 'php', 'artisan', 'tinker', '--execute', visitorScript(VISITOR, uuid.replaceAll('-', ''))], options);
+    const progression = Number(/progression=(\d+)/.exec(answer)?.[1]);
+    if (!progression) throw new Error(`the website gave no progression to ${VISITOR}: ${answer.trim()}`);
+    Object.assign(generated, visitFunctions(visit, { progression, goalIds: ids, layout: elevatorLayout() }));
+    for (const [name, data] of Object.entries(visitWorldFiles(visit, { uuid, progression }))) {
+      fs.mkdirSync(path.dirname(path.join(SERVER, world, name)), { recursive: true });
+      fs.writeFileSync(path.join(SERVER, world, name), data);
+    }
+    const tags = path.join(SERVER, world, 'datapacks/demo/data/minecraft/tags/function');
+    for (const event of ['load', 'tick']) fs.writeFileSync(path.join(tags, `${event}.json`), JSON.stringify({ values: [`demo:${event}`, `demo:visit_${event}`] }));
+  }
+  for (const [name, text] of Object.entries(generated)) fs.writeFileSync(path.join(functions, `${name}.mcfunction`), text);
 }
 
 // Both run detached, so Ctrl+C reaches this process only and the world is saved before anything dies.
@@ -222,10 +247,12 @@ export async function demo(pos, opts, log = console.log) {
     if (isRunning()) throw new Error('close the game first, then run this again');
     await stopOrphans(log);
     compose(['down', '--volumes', '--remove-orphans']);
-    for (const d of ['world', 'logs']) fs.rmSync(path.join(SERVER, d), { recursive: true, force: true });
+    for (const d of ['world', 'visit', 'logs']) fs.rmSync(path.join(SERVER, d), { recursive: true, force: true });
     return log('The world, the player and the progression are gone. The next start is a first join.');
   }
-  if (action !== 'start') throw new Error('playtest demo [start|reset|console <command>]');
+  if (!['start', 'visit'].includes(action)) throw new Error('playtest demo [start|visit|reset|console <command>]');
+  const isVisit = action === 'visit';
+  const world = isVisit ? 'visit' : 'world';
   if (process.platform !== 'linux') throw new Error('playtest demo runs on Linux only');
   if (isRunning()) throw new Error('the demo is already running');
   if (readLock()) throw new Error('a local environment is running. Run "playtest down --local" first.');
@@ -262,15 +289,17 @@ export async function demo(pos, opts, log = console.log) {
     setToml(path.join(SERVER, 'config', 'arffornia-common.toml'), 'metrics', { enabled: false });
     stopLanAnnouncement();
     fs.writeFileSync(path.join(SERVER, 'eula.txt'), 'eula=true\n');
-    fs.writeFileSync(path.join(SERVER, 'server.properties'), serverProperties(crypto.randomBytes(18).toString('base64url')), { mode: 0o600 });
-    const datapack = path.join(SERVER, 'world', 'datapacks', 'demo');
+    fs.writeFileSync(path.join(SERVER, 'server.properties'), serverProperties(crypto.randomBytes(18).toString('base64url'), world), { mode: 0o600 });
+    // Every visit starts clean at its first stop; the world of `demo` is another folder and another player.
+    if (isVisit) fs.rmSync(path.join(SERVER, world), { recursive: true, force: true });
+    const datapack = path.join(SERVER, world, 'datapacks', 'demo');
     fs.rmSync(datapack, { recursive: true, force: true });
     fs.cpSync(path.join(KIT, 'datapack'), datapack, { recursive: true });
     // Files of the Nix store are read-only, and so would their copies be.
     execFileSync('chmod', ['-R', 'u+w', datapack]);
 
     log('2/4 starting the website');
-    await startWebsite(log);
+    await startWebsite(log, { world, isVisit });
 
     log('3/4 starting the server');
     const serverLog = path.join(ROOT, 'server.log');
@@ -288,7 +317,7 @@ export async function demo(pos, opts, log = console.log) {
     const clientLog = path.join(ROOT, 'client.log');
     const clientOut = fs.openSync(clientLog, 'w');
     const client = spawn('portablemc', ['--main-dir', path.join(ROOT, 'minecraft'), 'start', `neoforge::${PINS.neoforge}`,
-      '--mc-dir', CLIENT, '--jvm', process.env.ARF_DEMO_JAVA || 'java', '--username', opts.name || 'Pionnier',
+      '--mc-dir', CLIENT, '--jvm', process.env.ARF_DEMO_JAVA || 'java', '--username', isVisit ? VISITOR : opts.name || 'Pionnier',
       '--jvm-arg=-Xmx5G', '--resolution', opts.resolution || '1600x900', '--join-server', '127.0.0.1', '--join-server-port', '25565'],
     { cwd: CLIENT, detached: true, stdio: ['ignore', clientOut, clientOut], env: { ...process.env, LD_LIBRARY_PATH: [process.env.ARF_DEMO_LIBS, '/run/opengl-driver/lib', process.env.LD_LIBRARY_PATH].filter(Boolean).join(':') } });
     children.push(client);

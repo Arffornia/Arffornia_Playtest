@@ -65,13 +65,15 @@ Smelter, the Noyau. The contents are the functions of `kit/demo/datapack`.
 click in the chat) goes to stop `n`, rebuilds it, gives its items and says what to do and what to judge; `0` is the hub.
 Every start is a clean world and a clean progression, for its own player, so the world of `demo` is left alone.
 
-The next visit is a new `kit/demo/visit.json` and new pins, no code:
+The next visit is a new `kit/demo/visit.json` and new pins, no code. At its top: `title`, `hub` (`stand`, `sign`, `area`),
+`elevator` (`x y z` of the built Elevator, always there) and `stops`. A file that cannot work is refused by `npm test`.
+The one thing written in code is the block layout of a formed Smelter (`SMELTER` in `kit/lib/visit.mjs`).
 
 | Key of a stop | What |
 |---|---|
 | `n`, `title`, `minutes`, `do`, `judge` | its number, and what the sign and the chat say |
 | `stand`, `sign` | where the player arrives (`x y z yaw pitch`) and where the sign floats |
-| `area` | `x1 z1 x2 z2`, emptied and floored at each visit |
+| `area` | `x1 z1 x2 z2`, emptied and floored at each visit; needed by `blocks` and `smelters`, clear of the Elevator |
 | `blocks`, `labels` | commands that build the spot, and small floating names |
 | `smelters` | formed Smelters: corner `at`, `items` and `fuel` as `[slot, item, count]` |
 | `items`, `run` | what the player gets, in hotbar order, and commands run as the player |

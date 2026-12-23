@@ -83,8 +83,25 @@ function scene(stop, progression) {
   ];
 }
 
+function checkVisit({ title, hub, elevator, stops }, goalCount) {
+  if (!title || !hub || !elevator || !stops?.length) throw new Error('visit.json needs a title, a hub, an elevator and stops');
+  stops.forEach((stop, i) => {
+    const wrong = (problem) => { throw new Error(`visit.json, stop ${stop.n ?? i + 1}: ${problem}`); };
+    const missing = ['title', 'minutes', 'do', 'judge', 'stand', 'sign'].filter((key) => !stop[key]);
+    if (stop.n !== i + 1) wrong(`its n must be ${i + 1}`);
+    if (missing.length) wrong(`${missing.join(', ')} missing`);
+    if (stop.goals > goalCount) wrong(`only ${goalCount} goals can be completed`);
+    if (!stop.area) return (stop.blocks || stop.smelters) && wrong('blocks and smelters need an area');
+    const [x1, z1, x2, z2] = stop.area;
+    const [ex, , ez] = elevator;
+    if ((x2 - x1 + 1) * (z2 - z1 + 1) * 9 > 32768) wrong('its area is too large for one fill command');
+    if (x1 <= ex + 14 && x2 >= ex - 14 && z1 <= ez + 22 && z2 >= ez - 12) wrong('its area would empty the Elevator');
+  });
+}
+
 // `goalIds`: the website ids of the stage 1 goals, in the order they can be completed.
 export function visitFunctions(visit, { progression, goalIds, layout }) {
+  checkVisit(visit, goalIds.length);
   const { stops, elevator, hub } = visit;
   const functions = {};
   const put = (name, lines) => { functions[name] = `${lines.join('\n')}\n`; };
@@ -104,7 +121,7 @@ export function visitFunctions(visit, { progression, goalIds, layout }) {
     put(id, [
       'gamemode survival @s', 'clear @s', 'effect give @s minecraft:instant_health', 'effect give @s minecraft:saturation 1 10', 'kill @e[type=minecraft:text_display,tag=visit]',
       ...scene(stop, progression), ...(stop.labels ?? []).map(([at, text]) => label(at, { text }, 85)),
-      ...(stop.elevator ? [`data merge block ${elevator.join(' ')} {inventory:{Size:70,Items:[]},noyau:[]}`] : []),
+      ...(stop.elevator ? [`execute unless block ${elevator.join(' ')} arffornia:space_elevator run function demo:visit_elevator`, `data merge block ${elevator.join(' ')} {inventory:{Size:70,Items:[]},noyau:[]}`] : []),
       label(stop.sign, sign(stop)),
       `execute in minecraft:overworld run tp @s ${x} ${y} ${z} ${yaw} ${pitch}`,
       // What was in the machines falls out when they are removed, one tick later for some.

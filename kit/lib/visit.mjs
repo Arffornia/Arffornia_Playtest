@@ -103,7 +103,7 @@ export function visitFunctions(visit, { progression, goalIds, layout }) {
     ];
     put(id, [
       'gamemode survival @s', 'clear @s', 'effect give @s minecraft:instant_health', 'effect give @s minecraft:saturation 1 10', 'kill @e[type=minecraft:text_display,tag=visit]',
-      ...scene(stop, progression), ...(stop.labels ?? []).map(([at, text]) => label(at, { text }, 70)),
+      ...scene(stop, progression), ...(stop.labels ?? []).map(([at, text]) => label(at, { text }, 85)),
       ...(stop.elevator ? [`data merge block ${elevator.join(' ')} {inventory:{Size:70,Items:[]},noyau:[]}`] : []),
       label(stop.sign, sign(stop)),
       `execute in minecraft:overworld run tp @s ${x} ${y} ${z} ${yaw} ${pitch}`,

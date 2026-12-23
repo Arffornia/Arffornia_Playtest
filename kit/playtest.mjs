@@ -8,6 +8,7 @@
 //   playtest up <pr> --local [--light|--full] [--no-api] [--no-op] [--software-gl] [--dry-run]   on this machine;
 //        light: website API on seed data (--no-api), you are op (--no-op), host GPU (--software-gl: llvmpipe)
 //   playtest demo [start] [--name Pionnier] [--lang fr_fr]   the private demo pack on this machine, for one player (Linux)
+//   playtest demo visit                                  the same pack as a guided inspection: /trigger stop set <n>
 //   playtest demo reset | demo console <command>         back to a first join; run a server command
 //   playtest status [--json] [--no-probe]                 slots, who holds them, expiry, health
 //   playtest extend <slot> [24h]                          push the expiry back (7 days at most)

@@ -244,7 +244,7 @@ export const apiEnv = (c) => `${[
   'APP_NAME=Arffornia Playtest', 'APP_ENV=staging', 'APP_DEBUG=false', 'APP_URL=http://127.0.0.1:8000', `APP_KEY=${c.appKey}`,
   'LOG_CHANNEL=stderr', 'DB_CONNECTION=pgsql', 'DB_HOST=db', 'DB_PORT=5432', 'DB_DATABASE=arffornia', 'DB_USERNAME=laravel',
   'DB_PASSWORD=laravel', 'SESSION_DRIVER=database', 'CACHE_STORE=database', 'QUEUE_CONNECTION=database', 'BROADCAST_CONNECTION=log',
-  'PROGRESSION_ICON_BASE=https://arffornia.com/images/item_textures/',
+  'PROGRESSION_ICON_BASE=https://arffornia.com/images/item_textures/', 'PROGRESSION_ALLOW_RESET=true',
   'SVC_ACCOUNT_MINECRAFT_NAME=Playtest local server', 'SVC_ACCOUNT_MINECRAFT_ROLES=progression_editor,user_editor,team_editor,reward_service',
   `SVC_ACCOUNT_MINECRAFT_CLIENT_ID=${c.clientId}`, `SVC_ACCOUNT_MINECRAFT_CLIENT_SECRET=${c.clientSecret}`,
 ].join('\n')}\n`;

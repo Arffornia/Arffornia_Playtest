@@ -1,0 +1,536 @@
+{
+ "title": "Visite du 23 décembre",
+ "hub": {
+  "stand": [
+   0.5,
+   -60,
+   0.5,
+   0,
+   0
+  ],
+  "sign": [
+   0.5,
+   -57.5,
+   6.5
+  ],
+  "area": [
+   -8,
+   -8,
+   8,
+   8
+  ]
+ },
+ "elevator": [
+  400,
+  -60,
+  0
+ ],
+ "stops": [
+  {
+   "n": 1,
+   "title": "les nouveaux blocs",
+   "minutes": 4,
+   "area": [
+    94,
+    -10,
+    144,
+    14
+   ],
+   "stand": [
+    104.5,
+    -60,
+    -0.5,
+    0,
+    5
+   ],
+   "sign": [
+    104.5,
+    -54.5,
+    10
+   ],
+   "do": "Regarde les dix blocs, puis marche vers la gauche : le mur, les machines pas encore formées, la Fonderie à l'arrêt et celle qui marche.",
+   "judge": "Les blocs te plaisent-ils ? Voit-on tout de suite quelle Fonderie travaille ?",
+   "blocks": [
+    "fill 100 -60 6 100 -60 6 minecraft:smooth_stone",
+    "setblock 100 -59 6 arffornia:machine_casing",
+    "fill 102 -60 6 102 -60 6 minecraft:smooth_stone",
+    "setblock 102 -59 6 arffornia:item_input_port[facing=north]",
+    "fill 104 -60 6 104 -60 6 minecraft:smooth_stone",
+    "setblock 104 -59 6 arffornia:item_output_port[facing=north]",
+    "fill 106 -60 6 106 -60 6 minecraft:smooth_stone",
+    "setblock 106 -59 6 arffornia:fluid_input_port[facing=north]",
+    "fill 108 -60 6 108 -60 6 minecraft:smooth_stone",
+    "setblock 108 -59 6 arffornia:fluid_output_port[facing=north]",
+    "fill 100 -60 9 100 -58 9 minecraft:smooth_stone",
+    "setblock 100 -57 9 arffornia:energy_input_port[facing=north]",
+    "fill 102 -60 9 102 -58 9 minecraft:smooth_stone",
+    "setblock 102 -57 9 arffornia:kinetic_input_port[axis=z,reversed=true]",
+    "fill 104 -60 9 104 -58 9 minecraft:smooth_stone",
+    "setblock 104 -57 9 arffornia:firebox[facing=north]",
+    "fill 106 -60 9 106 -58 9 minecraft:smooth_stone",
+    "setblock 106 -57 9 arffornia:smelter_controller[facing=north]",
+    "fill 108 -60 9 108 -58 9 minecraft:smooth_stone",
+    "setblock 108 -57 9 arffornia:assembler_controller[facing=north]",
+    "setblock 102 -57 10 create:creative_motor[facing=north]",
+    "fill 112 -60 6 116 -58 6 arffornia:machine_casing",
+    "place template arffornia:multiblock/smelter 120 -60 6",
+    "place template arffornia:multiblock/assembler 125 -60 6"
+   ],
+   "labels": [
+    [
+     [
+      100.5,
+      -57.8,
+      6.5
+     ],
+     "Carcasse de machine"
+    ],
+    [
+     [
+      102.5,
+      -57.8,
+      6.5
+     ],
+     "Port d'entrée d'objets"
+    ],
+    [
+     [
+      104.5,
+      -57.8,
+      6.5
+     ],
+     "Port de sortie d'objets"
+    ],
+    [
+     [
+      106.5,
+      -57.8,
+      6.5
+     ],
+     "Port d'entrée de fluide"
+    ],
+    [
+     [
+      108.5,
+      -57.8,
+      6.5
+     ],
+     "Port de sortie de fluide"
+    ],
+    [
+     [
+      100.5,
+      -55.8,
+      9.5
+     ],
+     "Port d'entrée d'énergie"
+    ],
+    [
+     [
+      102.5,
+      -55.8,
+      9.5
+     ],
+     "Port d'entrée cinétique"
+    ],
+    [
+     [
+      104.5,
+      -55.8,
+      9.5
+     ],
+     "Foyer"
+    ],
+    [
+     [
+      106.5,
+      -55.8,
+      9.5
+     ],
+     "Contrôleur de fonderie"
+    ],
+    [
+     [
+      108.5,
+      -55.8,
+      9.5
+     ],
+     "Contrôleur d'assembleuse"
+    ],
+    [
+     [
+      114.5,
+      -56.3,
+      6.5
+     ],
+     "Mur de carcasses"
+    ],
+    [
+     [
+      121.5,
+      -56.3,
+      7.5
+     ],
+     "Fonderie, avant la clé"
+    ],
+    [
+     [
+      126.5,
+      -56.3,
+      7
+     ],
+     "Assembleuse, avant la clé"
+    ],
+    [
+     [
+      131.5,
+      -56.3,
+      7.5
+     ],
+     "Fonderie à l'arrêt"
+    ],
+    [
+     [
+      136.5,
+      -56.3,
+      7.5
+     ],
+     "Fonderie en marche"
+    ]
+   ],
+   "smelters": [
+    {
+     "at": [
+      130,
+      -60,
+      6
+     ]
+    },
+    {
+     "at": [
+      135,
+      -60,
+      6
+     ],
+     "items": [
+      [
+       0,
+       "minecraft:iron_ingot",
+       64
+      ],
+      [
+       1,
+       "minecraft:charcoal",
+       32
+      ]
+     ],
+     "fuel": [
+      [
+       0,
+       "minecraft:coal",
+       32
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "construire la Fonderie",
+   "minutes": 7,
+   "area": [
+    192,
+    -10,
+    208,
+    14
+   ],
+   "stand": [
+    200.5,
+    -60,
+    -1.5,
+    0,
+    10
+   ],
+   "sign": [
+    206.5,
+    -56,
+    13
+   ],
+   "do": "Contrôleur en main, construis la Fonderie sans lire autre chose que l'aide du jeu. Passe la souris dessus dans l'inventaire (E) pour commencer.",
+   "judge": "As-tu réussi sans aide extérieure ? Où as-tu hésité ?",
+   "items": [
+    [
+     "arffornia:smelter_controller",
+     1
+    ],
+    [
+     "arffornia:firebox",
+     1
+    ],
+    [
+     "arffornia:machine_casing",
+     7
+    ],
+    [
+     "arffornia:item_output_port",
+     1
+    ],
+    [
+     "minecraft:bricks",
+     15
+    ],
+    [
+     "minecraft:magma_block",
+     1
+    ],
+    [
+     "arffornia:item_input_port",
+     1
+    ],
+    [
+     "minecraft:dirt",
+     16
+    ],
+    [
+     "arffornia:wrench",
+     1
+    ]
+   ]
+  },
+  {
+   "n": 3,
+   "title": "l'écran de la Fonderie",
+   "minutes": 5,
+   "area": [
+    294,
+    -10,
+    316,
+    14
+   ],
+   "stand": [
+    306.5,
+    -60,
+    -0.5,
+    0,
+    5
+   ],
+   "sign": [
+    306.5,
+    -52.5,
+    14
+   ],
+   "do": "Clic droit sur chaque Fonderie. À toi de relancer celle qui n'a plus de charbon et celle qui est pleine.",
+   "judge": "Quelle note sur 10 pour cet écran ? Comprends-tu seul pourquoi une Fonderie est arrêtée ?",
+   "items": [
+    [
+     "minecraft:iron_ingot",
+     32
+    ],
+    [
+     "minecraft:charcoal",
+     16
+    ],
+    [
+     "minecraft:coal",
+     16
+    ]
+   ],
+   "labels": [
+    [
+     [
+      300.5,
+      -56.3,
+      7.5
+     ],
+     "1. En marche"
+    ],
+    [
+     [
+      306.5,
+      -56.3,
+      7.5
+     ],
+     "2. Sans charbon"
+    ],
+    [
+     [
+      312.5,
+      -56.3,
+      7.5
+     ],
+     "3. Sortie pleine"
+    ]
+   ],
+   "smelters": [
+    {
+     "at": [
+      299,
+      -60,
+      6
+     ],
+     "items": [
+      [
+       0,
+       "minecraft:iron_ingot",
+       64
+      ],
+      [
+       1,
+       "minecraft:charcoal",
+       32
+      ]
+     ],
+     "fuel": [
+      [
+       0,
+       "minecraft:coal",
+       32
+      ]
+     ]
+    },
+    {
+     "at": [
+      305,
+      -60,
+      6
+     ],
+     "items": [
+      [
+       0,
+       "minecraft:iron_ingot",
+       64
+      ],
+      [
+       1,
+       "minecraft:charcoal",
+       32
+      ]
+     ]
+    },
+    {
+     "at": [
+      311,
+      -60,
+      6
+     ],
+     "items": [
+      [
+       0,
+       "minecraft:iron_ingot",
+       64
+      ],
+      [
+       1,
+       "minecraft:charcoal",
+       32
+      ],
+      [
+       3,
+       "arffornia:blister_steel_ingot",
+       64
+      ],
+      [
+       4,
+       "arffornia:blister_steel_ingot",
+       64
+      ]
+     ],
+     "fuel": [
+      [
+       0,
+       "minecraft:coal",
+       32
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "title": "livrer un objectif",
+   "minutes": 3,
+   "stand": [
+    400.5,
+    -60,
+    -9.5,
+    0,
+    -10
+   ],
+   "sign": [
+    406.5,
+    -57.5,
+    -1
+   ],
+   "elevator": true,
+   "goals": 0,
+   "do": "Avance jusqu'à la console et fais un clic droit. Choisis « Première énergie », mets les objets avec Maj + clic, puis « Lancer ». Ferme vite l'écran : regarde le levier, puis le bâtiment.",
+   "judge": "Quelle note sur 10 pour cet écran ? Et pour le lancement ?",
+   "items": [
+    [
+     "arffornia:drive_core",
+     4
+    ],
+    [
+     "create:andesite_alloy",
+     32
+    ]
+   ]
+  },
+  {
+   "n": 5,
+   "title": "le Noyau et l'étape 2",
+   "minutes": 3,
+   "stand": [
+    400.5,
+    -60,
+    -9.5,
+    0,
+    -10
+   ],
+   "sign": [
+    406.5,
+    -57.5,
+    -1
+   ],
+   "elevator": true,
+   "goals": 6,
+   "do": "Avance jusqu'à la console et fais un clic droit. Onglet « Noyau », puis « Livrer ». Ferme l'écran, recule, regarde le ciel 5 secondes, puis touche G.",
+   "judge": "Sent-on qu'une nouvelle étape vient de s'ouvrir ?",
+   "items": [
+    [
+     "arffornia:seed_core",
+     32
+    ]
+   ]
+  },
+  {
+   "n": 6,
+   "title": "la visite guidée, si tu as le temps",
+   "minutes": 5,
+   "stand": [
+    0.5,
+    -60,
+    0.5,
+    0,
+    0
+   ],
+   "sign": [
+    0.5,
+    -57.5,
+    6.5
+   ],
+   "area": [
+    -8,
+    -8,
+    8,
+    8
+   ],
+   "do": "La visite démarre, Espace passe le film. Suis le panneau de droite. Pour sortir avant la fin : T, puis /trigger stop set 0.",
+   "judge": "Un nouveau joueur s'y perdrait-il ?",
+   "run": [
+    "tutorial admin reset @s arffornia:new_player",
+    "tutorial admin start @s arffornia:new_player"
+   ]
+  }
+ ]
+}

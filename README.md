@@ -49,6 +49,7 @@ A PR URL works too. `playtest help` lists every flag.
 
 ```sh
 nix run github:Arffornia/Arffornia_Playtest -- demo        # the demo pack, a private server and the game; closing the game stops it all
+nix run github:Arffornia/Arffornia_Playtest -- demo visit  # the same, as an inspection visit in prepared stops
 nix run github:Arffornia/Arffornia_Playtest -- demo reset  # forget the world, the player and the progression
 nix run github:Arffornia/Arffornia_Playtest -- demo console "<command>"  # one command on the running server
 ```
@@ -59,6 +60,24 @@ and does not check who joins. Versions are frozen in `kit/demo/pins.json`, the s
 
 In game, `/trigger kit set 1`, `2` or `3` gives the items of a checkpoint: the Elevator and the first goal, the
 Smelter, the Noyau. The contents are the functions of `kit/demo/datapack`.
+
+`demo visit` is for judging new work without playing up to it. The player lands in a hub; `/trigger stop set <n>` (or a
+click in the chat) goes to stop `n`, rebuilds it, gives its items and says what to do and what to judge; `0` is the hub.
+Every start is a clean world and a clean progression, for its own player, so the world of `demo` is left alone.
+
+The next visit is a new `kit/demo/visit.json` and new pins, no code. At its top: `title`, `hub` (`stand`, `sign`, `area`),
+`elevator` (`x y z` of the built Elevator, always there) and `stops`. A file that cannot work is refused by `npm test`.
+The one thing written in code is the block layout of a formed Smelter (`SMELTER` in `kit/lib/visit.mjs`).
+
+| Key of a stop | What |
+|---|---|
+| `n`, `title`, `minutes`, `do`, `judge` | its number, and what the sign and the chat say |
+| `stand`, `sign` | where the player arrives (`x y z yaw pitch`) and where the sign floats |
+| `area` | `x1 z1 x2 z2`, emptied and floored at each visit; needed by `blocks` and `smelters`, clear of the Elevator |
+| `blocks`, `labels` | commands that build the spot, and small floating names |
+| `smelters` | formed Smelters: corner `at`, `items` and `fuel` as `[slot, item, count]` |
+| `items`, `run` | what the player gets, in hotbar order, and commands run as the player |
+| `goals` | resets the progression, then completes that many stage 1 goals; `elevator` empties the built Elevator |
 
 ### The slots
 

@@ -1,9 +1,9 @@
 {
-  "about": "Everything the demo test runs, frozen. model.json: docs#205 at 0158520 (make slice-proof, 20/20 milestones), with the stage thresholds 0.8, 0.4 and 0.4 of the demo journey. mods: Arffornia_Mods#274, main with the Smelter screen of #250.",
+  "about": "Everything the demo test runs, frozen. model.json: docs#205 at 0158520 (make slice-proof, 20/20 milestones), with the stage thresholds 0.8, 0.4 and 0.4 of the demo journey. mods: Arffornia_Mods#284, main 1b96b7de with the Smelter screen of #250.",
   "neoforge": "21.1.172",
   "neoforgeInstaller": "3fd19389ffc21d528ce5411a7e650d09201c9d7c911578362a17fa94559eb894",
   "provisioning": "b5decc64dec74944eab471c2b8bfa127d8f5e886",
-  "mods": { "tag": "pr-274", "sha256": { "arffornia.jar": "4f4d6d80743bfcdf806b92d53b527491fec8a8d2df305ccae1a65c22996919d4", "arffornia-earlywindow.jar": "705a9134c68a97a3e5c08318403b6391b8ac8863aca74c97ea3bb4c4909e67cb" } },
+  "mods": { "tag": "pr-284", "sha256": { "arffornia.jar": "c5e024cde9e5cfd8790667a03ef21df303365f83e66d89787e1e9f6163fba525", "arffornia-earlywindow.jar": "705a9134c68a97a3e5c08318403b6391b8ac8863aca74c97ea3bb4c4909e67cb" } },
   "images": {
     "ARF_WEBSITE_IMAGE": "ghcr.io/arffornia/arffornia_website@sha256:4e1c11444825a1d5d137941ce9870fc77b4c9ad5252bce84210a9732b115b388",
     "ARF_NGINX_IMAGE": "ghcr.io/arffornia/nginx_arffornia_website@sha256:44599797572fc81e458e412d0eeee6b3c9827557a1f0f9811340b80cdd3074dd"

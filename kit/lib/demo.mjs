@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PLAYER as VISITOR, visitFunctions, visitWorldFiles } from './visit.mjs';
+import { PLAYER as VISITOR, visitFunctions, visitOps, visitWorldFiles } from './visit.mjs';
 import { HOME, offlineUuid, startApi, stopApi, setToml, tail, waitForLog, API_BASE, API_COMPOSE, DEMO_LOCK, readLock } from './local.mjs';
 
 const KIT = fileURLToPath(new URL('../demo/', import.meta.url));
@@ -291,7 +291,10 @@ export async function demo(pos, opts, log = console.log) {
     fs.writeFileSync(path.join(SERVER, 'eula.txt'), 'eula=true\n');
     fs.writeFileSync(path.join(SERVER, 'server.properties'), serverProperties(crypto.randomBytes(18).toString('base64url'), world), { mode: 0o600 });
     // Every visit starts clean at its first stop; the world of `demo` is another folder and another player.
-    if (isVisit) fs.rmSync(path.join(SERVER, world), { recursive: true, force: true });
+    if (isVisit) {
+      fs.rmSync(path.join(SERVER, world), { recursive: true, force: true });
+      fs.writeFileSync(path.join(SERVER, 'ops.json'), visitOps(offlineUuid(VISITOR)));
+    }
     const datapack = path.join(SERVER, world, 'datapacks', 'demo');
     fs.rmSync(datapack, { recursive: true, force: true });
     fs.cpSync(path.join(KIT, 'datapack'), datapack, { recursive: true });

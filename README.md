@@ -64,6 +64,7 @@ Smelter, the Noyau. The contents are the functions of `kit/demo/datapack`.
 `demo visit` is for judging new work without playing up to it. The player lands in a hub; `/trigger stop set <n>` (or a
 click in the chat) goes to stop `n`, rebuilds it, gives its items and says what to do and what to judge; `0` is the hub.
 Every start is a clean world and a clean progression, for its own player, so the world of `demo` is left alone.
+That player starts as an operator and in creative; a stop never changes the game mode they picked since.
 
 The next visit is a new `kit/demo/visit.json` and new pins, no code. At its top: `title`, `hub` (`stand`, `sign`, `area`),
 `elevator` (`x y z` of the built Elevator, always there) and `stops`. A file that cannot work is refused by `npm test`.

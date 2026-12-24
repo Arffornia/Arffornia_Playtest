@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import zlib from 'node:zlib';
-import { formedSmelter, visitFunctions, visitWorldFiles } from '../kit/lib/visit.mjs';
+import { formedSmelter, visitFunctions, visitOps, visitWorldFiles } from '../kit/lib/visit.mjs';
 
 const shipped = JSON.parse(fs.readFileSync(new URL('../kit/demo/visit.json', import.meta.url), 'utf8'));
 const LAYOUT = `phase 1 y 0\nII${'.'.repeat(17)}\nphase 2 y 3\n${'.'.repeat(18)}P\n`;
@@ -45,6 +45,20 @@ test('leaving for another stop cancels what the last one still had to do', () =>
     .flatMap(([, text]) => [...text.matchAll(/schedule function demo:(\w+)/g)].map((m) => m[1])).filter((name) => name !== 'sweep');
 
   for (const name of scheduled) assert.ok(functions.visit_leave.includes(`schedule clear demo:${name}\n`), name);
+});
+
+test('the player starts in creative, and no stop changes the mode they chose since', () => {
+  for (const visit of [shipped, example]) {
+    const generated = visitFunctions(visit, context);
+    const changing = Object.entries(generated).filter(([, text]) => /^(?!tellraw).*gamemode /m.test(text)).map(([name]) => name);
+
+    assert.deepEqual(changing, ['visit_enter']);
+    assert.match(generated.visit_enter, /^gamemode creative @s$/m);
+  }
+});
+
+test('the player is an operator who may use every command', () => {
+  assert.deepEqual(JSON.parse(visitOps('some-uuid')), [{ uuid: 'some-uuid', name: 'Visiteur', level: 4, bypassesPlayerLimit: false }]);
 });
 
 test('a visit that could not work is refused, naming the stop', () => {

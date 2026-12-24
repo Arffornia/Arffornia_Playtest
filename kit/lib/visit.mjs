@@ -119,7 +119,7 @@ export function visitFunctions(visit, { progression, goalIds, layout }) {
         stop.n < last ? link(stop.n + 1, 'suivant') : '', ' ', link(stop.n, 'recommencer'), ' ', link(0, 'accueil')]),
     ];
     put(id, [
-      'gamemode survival @s', 'clear @s', 'effect give @s minecraft:instant_health', 'effect give @s minecraft:saturation 1 10', 'kill @e[type=minecraft:text_display,tag=visit]',
+      'clear @s', 'effect give @s minecraft:instant_health', 'effect give @s minecraft:saturation 1 10', 'kill @e[type=minecraft:text_display,tag=visit]',
       ...scene(stop, progression), ...(stop.labels ?? []).map(([at, text]) => label(at, { text }, 85)),
       ...(stop.elevator ? [`execute unless block ${elevator.join(' ')} arffornia:space_elevator run function demo:visit_elevator`, `data merge block ${elevator.join(' ')} {inventory:{Size:70,Items:[]},noyau:[]}`] : []),
       label(stop.sign, sign(stop)),
@@ -143,11 +143,11 @@ export function visitFunctions(visit, { progression, goalIds, layout }) {
   const [hx, hy, hz, yaw, pitch] = hub.stand;
   const list = stops.map((s) => `${s.n}. ${s.title} (${s.minutes} min)`).join('\n');
   put('stop_0', [
-    'gamemode survival @s', 'clear @s', 'kill @e[type=minecraft:text_display,tag=visit]',
+    'clear @s', 'kill @e[type=minecraft:text_display,tag=visit]',
     ...scene({ area: hub.area }),
     label(hub.sign, [{ text: `${visit.title}\n`, color: 'gold', bold: true }, { text: `${list}\n`, color: 'white', bold: false }, { text: 'T, puis /trigger stop set 1', color: 'yellow', bold: false }], 260),
     `execute in minecraft:overworld run tp @s ${hx} ${hy} ${hz} ${yaw} ${pitch}`,
-    say(['', { text: `\n${visit.title}`, color: 'gold', bold: true }, { text: '\nOuvre le chat (T) et clique un arrêt :' },
+    say(['', { text: `\n${visit.title}`, color: 'gold', bold: true }, { text: '\nLa visite commence en opérateur et en créatif. /gamemode survival passe en survie, et ton mode est gardé à chaque arrêt.', color: 'gray' }, { text: '\nOuvre le chat (T) et clique un arrêt :' },
       ...stops.flatMap((s) => ['\n', link(s.n, `${s.n}`), ` ${s.title}, ${s.minutes} min`])]),
   ]);
 
@@ -167,7 +167,7 @@ export function visitFunctions(visit, { progression, goalIds, layout }) {
     `execute as @a[scores={stop=0..${last}}] run function demo:visit_leave`,
     'scoreboard players set @a stop -1',
   ]);
-  put('visit_enter', ['tag @s add visit_in', 'recipe give @s *', 'scoreboard players set @s stop 0']);
+  put('visit_enter', ['tag @s add visit_in', 'gamemode creative @s', 'recipe give @s *', 'scoreboard players set @s stop 0']);
   put('visit_load', [
     'scoreboard objectives add stop trigger', 'scoreboard objectives add visit_to dummy',
     'gamerule doImmediateRespawn true', 'gamerule keepInventory true', 'gamerule announceAdvancements false',
@@ -182,6 +182,9 @@ export function visitFunctions(visit, { progression, goalIds, layout }) {
   put('sweep', ['kill @e[type=minecraft:item]', 'kill @e[type=minecraft:experience_orb]']);
   return functions;
 }
+
+// Owner decision 2026-12-24: a demo starts as an operator and in creative. `visit_enter` sets the mode, once.
+export const visitOps = (uuid) => `${JSON.stringify([{ uuid, name: PLAYER, level: 4, bypassesPlayerLimit: false }], null, 2)}\n`;
 
 // The player arrives as someone who already answered the welcome card, and the server knows the Elevator that no
 // player placed: both are read from the world's files only.

@@ -183,7 +183,7 @@ export function visitFunctions(visit, { progression, goalIds, layout }) {
     'gamerule doImmediateRespawn true', 'gamerule keepInventory true', 'gamerule announceAdvancements false',
     ...[hub, ...stops].filter((s) => s.area).map(({ area: [x1, z1, x2, z2] }) => `forceload add ${x1} ${z1} ${x2} ${z2}`),
     `forceload add ${elevator[0] - 16} ${elevator[2] - 16} ${elevator[0] + 16} ${elevator[2] + 32}`,
-    'schedule function demo:visit_elevator 2s', 'schedule function demo:visit_refill 240s',
+    'schedule function demo:visit_elevator 2s', 'schedule function demo:visit_refill 5s',
   ]);
   put('visit_refill', [
     ...stops.flatMap((stop) => stop.smelters ?? []).filter((s) => s.keepsWorking).flatMap(refill),

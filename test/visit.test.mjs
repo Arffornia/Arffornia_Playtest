@@ -94,6 +94,10 @@ test('a Smelter shown at work is filled again before it runs out, at the block t
   assert.throws(() => refills({ keepsWorking: true, fuel: [] }), /keeps working needs items and fuel/);
 });
 
+test('a reload fills the Smelters again at once, so that an old load does not run out', () => {
+  assert.match(visitFunctions(fixture(stop(1)), context).visit_load, /^schedule function demo:visit_refill 5s$/m);
+});
+
 test('the shipped visit keeps the Smelters it calls running at work', () => {
   const running = shipped.stops.flatMap((s) => (s.smelters ?? []).filter((m) => m.keepsWorking).map((m) => [s.n, m.at[0]]));
 

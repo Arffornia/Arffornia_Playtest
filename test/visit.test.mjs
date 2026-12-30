@@ -84,6 +84,22 @@ test('a formed Smelter lists its 26 other blocks and every one of them points ba
   assert.equal(commands.filter((c) => c.includes('master:[I;11,-59,20]')).length, 26);
 });
 
+test('a Smelter shown at work is filled again before it runs out, at the block that holds its load', () => {
+  const machine = { at: [10, -60, 20], items: [[0, 'minecraft:iron_ingot', 64]], fuel: [[0, 'minecraft:coal', 32]] };
+  const refills = (more) => visitFunctions(fixture(stop(1, { area: [5, 15, 15, 25], smelters: [{ ...machine, ...more }] })), context).visit_refill;
+
+  assert.match(refills({ keepsWorking: true }), /^execute if block 11 -59 20 arffornia:smelter run data modify block 11 -59 20 inventory\.Items set value \[\{Slot:0,id:"minecraft:iron_ingot",count:64\}\]$/m);
+  assert.match(refills({ keepsWorking: true }), /data modify block 11 -59 20 fuel\.Items set value \[\{Slot:0,id:"minecraft:coal",count:32\}\]\nschedule function demo:visit_refill 240s\n$/);
+  assert.doesNotMatch(refills({}), /data modify/);
+  assert.throws(() => refills({ keepsWorking: true, fuel: [] }), /keeps working needs items and fuel/);
+});
+
+test('the shipped visit keeps the Smelters it calls running at work', () => {
+  const running = shipped.stops.flatMap((s) => (s.smelters ?? []).filter((m) => m.keepsWorking).map((m) => [s.n, m.at[0]]));
+
+  assert.deepEqual(running, [[1, 135], [3, 299]]);
+});
+
 test('the Elevator stands around its controller as the layout of the mod says', () => {
   const [x, y, z] = example.elevator;
 

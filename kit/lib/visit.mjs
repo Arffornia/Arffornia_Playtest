@@ -38,6 +38,15 @@ export function formedSmelter({ at: [x, y, z], items = [], fuel = [] }, progress
   ];
 }
 
+// Fills a Smelter that must be seen at work again and empties its output: a full load lasts 5 min 20, less than some visits.
+// Each refill stops the machine for one tick, so it comes as late as the load allows.
+function refill({ at: [x, y, z], items = [], fuel = [] }) {
+  const [dx, dy, dz] = SMELTER.trigger;
+  const master = `${x + dx} ${y + dy} ${z + dz}`;
+  return Object.entries({ 'inventory.Items': items, 'fuel.Items': fuel })
+    .map(([path, list]) => `execute if block ${master} arffornia:smelter run data modify block ${master} ${path} set value [${stacks(list)}]`);
+}
+
 // The finished Space Elevator from the cells of the mod's own layout.txt, its controller at `at`, facing north.
 export function builtElevator(layout, [x, y, z], progression) {
   const cells = [];
@@ -90,6 +99,7 @@ function checkVisit({ title, hub, elevator, stops }, goalCount) {
     const missing = ['title', 'minutes', 'do', 'judge', 'stand', 'sign'].filter((key) => !stop[key]);
     if (stop.n !== i + 1) wrong(`its n must be ${i + 1}`);
     if (missing.length) wrong(`${missing.join(', ')} missing`);
+    if (stop.smelters?.some((s) => s.keepsWorking && !(s.items?.length && s.fuel?.length))) wrong('a Smelter that keeps working needs items and fuel');
     if (stop.goals > goalCount) wrong(`only ${goalCount} goals can be completed`);
     if (!stop.area) return (stop.blocks || stop.smelters) && wrong('blocks and smelters need an area');
     const [x1, z1, x2, z2] = stop.area;
@@ -173,8 +183,11 @@ export function visitFunctions(visit, { progression, goalIds, layout }) {
     'gamerule doImmediateRespawn true', 'gamerule keepInventory true', 'gamerule announceAdvancements false',
     ...[hub, ...stops].filter((s) => s.area).map(({ area: [x1, z1, x2, z2] }) => `forceload add ${x1} ${z1} ${x2} ${z2}`),
     `forceload add ${elevator[0] - 16} ${elevator[2] - 16} ${elevator[0] + 16} ${elevator[2] + 32}`,
-    'schedule function demo:visit_elevator 2s',
+    'schedule function demo:visit_elevator 2s', 'schedule function demo:visit_refill 240s',
   ]);
+  put('visit_refill', [
+    ...stops.flatMap((stop) => stop.smelters ?? []).filter((s) => s.keepsWorking).flatMap(refill),
+    'schedule function demo:visit_refill 240s']);
   put('visit_elevator', [
     `fill ${elevator[0] - 14} ${GROUND - 1} ${elevator[2] - 12} ${elevator[0] + 14} ${GROUND - 1} ${elevator[2] + 22} minecraft:light_gray_concrete`,
     ...builtElevator(layout, elevator, progression)]);

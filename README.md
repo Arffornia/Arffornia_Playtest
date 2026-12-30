@@ -76,7 +76,7 @@ The one thing written in code is the block layout of a formed Smelter (`SMELTER`
 | `stand`, `sign` | where the player arrives (`x y z yaw pitch`) and where the sign floats |
 | `area` | `x1 z1 x2 z2`, emptied and floored at each visit; needed by `blocks` and `smelters`, clear of the Elevator |
 | `blocks`, `labels` | commands that build the spot, and small floating names |
-| `smelters` | formed Smelters: corner `at`, `items` and `fuel` as `[slot, item, count]` |
+| `smelters` | formed Smelters: corner `at`, `items` and `fuel` as `[slot, item, count]`; `keepsWorking` fills it again every 4 minutes, for one that must be seen at work |
 | `items`, `run` | what the player gets, in hotbar order, and commands run as the player |
 | `goals` | resets the progression, then completes that many stage 1 goals; `elevator` empties the built Elevator |
 
